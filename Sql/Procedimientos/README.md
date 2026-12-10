@@ -8,6 +8,7 @@ Copia de las definiciones **tal como estaban en la BD el 2026-12-09** (extraída
 
 - **Se quedan:** los 8 `sp_Modelo*` y, por la regla de paridad Excel↔API, `sp_ValidarCargueStaging` y `sp_ConfirmarCargueStaging` (únicos SP de reglas de cargue).
 - **Fase 0 (esta):** respaldo de definiciones, este mapa, prueba guardián de inventario y retiro del SP sin uso.
+- **Fase 5 (preparada 2026-12-09):** los 27 SP migrados ya están renombrados `zz_` en producción; `Retirar_Fase5_Eliminar_Todo.sql` los elimina de una vez tras observar. Quedan solo `sp_Modelo*` y los 2 de staging (más `zz_sp_ValidarCargueStaging_Backup`). La prueba `ElCodigoSoloLlamaALosSpPermitidos` impide volver a llamar otros.
 - **Fase 4 (HECHA 2026-12-09):** `SP_ValidarPlantillaInicial` → `CargueOrquestadorService.EjecutarValidacionDatos`. Verificado contra la BD: mismo resultado que el SP (éxito y «empresa no determinada»); las 4 tablas Z_ que revisa no existen hoy, por lo que no genera errores.
 - **Fase 3 (HECHA 2026-12-09):** configuración por empresa y supuestos del balance ppto en servicios (`Bd.Tx.Sobre` permite reutilizar la transacción del cierre de año).
 - **Fase 2 (HECHA 2026-12-09):** escrituras de empresas, usuarios y reportes en servicios con transacción (`Bd.EnTransaccion`, `Helpers/ComandosBase.cs`); la ruta pública `Acceso/Registrar` (sin vista, con SP mal llamado) se retiró.

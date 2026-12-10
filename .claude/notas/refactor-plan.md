@@ -165,3 +165,10 @@ F2 limpieza sin riesgo → F3 datos → F4 DI → F5 dividir/base informes → F
 - `SP_ValidarPlantillaInicial` → `CargueOrquestadorService.EjecutarValidacionDatos` (consultas en `ComandosBase.ValidacionPlantilla`). Revisa Z_AñoEjecución/Z_Empresas/Z_Ajuste1/Z_Ajuste2 solo si existen (hoy ninguna: siempre «Datos importados correctamente.», que se mantiene). Un error SQL al validar ahora cae al aviso «no se pudo ejecutar validación adicional» (antes del SP salía como fila de error).
 - No cambia la paridad Excel↔API: `sp_ValidarCargueStaging` y `sp_ConfirmarCargueStaging` se quedan (decisión Fase 0).
 - Pendiente: `Retirar_Fase4_*` tras publicar; Fase 5 DROP.
+
+## Migración de SP a código — Fase 5 (cierre, 2026-12-09)
+
+- Estado en producción al abrir la fase: los 27 SP de las fases 1-4 ya estaban renombrados `zz_` (por el usuario tras publicar); ningún objeto de la BD los referencia; el código solo llama a `sp_Modelo*` y a los 2 SP de staging.
+- `Retirar_Fase5_Eliminar_Todo.sql` = DROP de los 27 `zz_` (irreversible, definiciones respaldadas en `Sql/Procedimientos/`). No incluye `zz_sp_ValidarCargueStaging_Backup`.
+- Nuevo guardián `ElCodigoSoloLlamaALosSpPermitidos`. Regla en CLAUDE.md actualizada: no crear SP nuevos.
+- Pendiente (usuario): observar log sin errores unos días → ejecutar el script → rotar la contraseña de BD compartida en el chat. No pude revisar los jobs de SQL Agent (sin permiso sobre msdb): confirmar que ninguno llama a estos SP.

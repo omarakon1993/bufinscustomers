@@ -63,6 +63,29 @@ namespace Bufins.Pruebas
             "SP_ValidarPlantillaInicial"
         };
 
+        /// <summary>Fase 5: el código solo puede llamar a los sp_Modelo* y a los 2 SP de staging (paridad Excel↔API). Todo lo demás vive en C#.</summary>
+        [Fact]
+        public void ElCodigoSoloLlamaALosSpPermitidos()
+        {
+            var raiz = RaizRepo();
+            var permitidos = new HashSet<string>(new[] { "sp_ValidarCargueStaging", "sp_ConfirmarCargueStaging" }, StringComparer.OrdinalIgnoreCase);
+            var literal = new Regex(@"""(?:dbo\.)?((?:sp|usp)_[A-Za-z0-9_]+)""", RegexOptions.IgnoreCase);
+            var indebidos = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var carpeta in CarpetasCodigo)
+            {
+                var ruta = Path.Combine(raiz, carpeta);
+                if (!Directory.Exists(ruta)) continue;
+                foreach (var f in Directory.GetFiles(ruta, "*.cs", SearchOption.AllDirectories))
+                    foreach (Match m in literal.Matches(File.ReadAllText(f)))
+                    {
+                        var n = m.Groups[1].Value;
+                        if (n.StartsWith("sp_Modelo", StringComparison.OrdinalIgnoreCase) || permitidos.Contains(n)) continue;
+                        indebidos.Add(n + " en " + Path.GetFileName(f));
+                    }
+            }
+            Assert.True(indebidos.Count == 0, "Llamadas a SP fuera de la lista permitida (usar Helpers/Bd.cs y ComandosBase/ConsultasBase): " + string.Join(", ", indebidos));
+        }
+
         [Fact]
         public void LosSpMigradosYaNoSeUsanEnElCodigo()
         {
