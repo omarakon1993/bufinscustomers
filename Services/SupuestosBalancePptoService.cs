@@ -200,19 +200,18 @@ namespace bufinscustomers.Services
         public int Inicializar(int idEmpresa, int? idUsuario)
         {
             if (!Disponible()) return 0;
-            using (var cn = new SqlConnection(CadenaConexion))
-            using (var cmd = new SqlCommand("dbo.sp_InicializarSupuestosBalancePpto", cn))
+            // Antes sp_InicializarSupuestosBalancePpto: copia la estructura de la empresa plantilla con Valor NULL.
+            return Bd.EnTransaccion(CadenaConexion, tx =>
             {
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.CommandTimeout = 120;
-                cmd.Parameters.AddWithValue("@IdEmpresa", idEmpresa);
-                cmd.Parameters.AddWithValue("@IdUsuario", (object)idUsuario ?? DBNull.Value);
-                var filas = new SqlParameter("@Filas", SqlDbType.Int) { Direction = ParameterDirection.Output };
-                cmd.Parameters.Add(filas);
-                cn.Open();
-                cmd.ExecuteNonQuery();
-                return filas.Value == DBNull.Value ? 0 : Convert.ToInt32(filas.Value);
-            }
+                if (tx.Escalar<int>(ComandosBase.SupuestosYaTiene, new { IdEmpresa = idEmpresa }) > 0) return 0;   // ya tiene
+                int? referencia = tx.Escalar<int?>(ComandosBase.SupuestosEmpresaReferencia, new { IdEmpresa = idEmpresa });
+                if (referencia == null) return 0;
+                string columnas = tx.Escalar<string>(ComandosBase.SupuestosColumnas);
+                if (string.IsNullOrEmpty(columnas)) return 0;
+                // «columnas» sale del catálogo de la BD ya con QUOTENAME: no viene del usuario.
+                return tx.Ejecutar(string.Format(ComandosBase.SupuestosInsertarPlantilla, columnas),
+                    new { IdEmpresa = idEmpresa, IdUsuario = idUsuario, Ref = referencia.Value }, timeoutSeg: 120);
+            });
         }
 
         /// <summary>Guarda cambios de Valor (solo filas que no son CALCULO). Devuelve filas actualizadas.</summary>

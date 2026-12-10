@@ -71,5 +71,71 @@ namespace bufinscustomers.Helpers
             "Descripcion = @Descripcion, EnlaceHTML = @EnlaceHTML WHERE Id = @Id";
 
         public const string ReporteEliminar = "DELETE FROM dbo.Reportes WHERE Id = @Id";
+
+        // ── Configuración por empresa (antes sp_GuardarConfiguracionBasica, sp_AgregarItemConfiguracion, sp_EliminarItemConfiguracion, sp_ActualizarOrdenConfiguracion) ──
+        public const string ConfigIdPorEmpresa = "SELECT TOP 1 Id FROM ConfiguracionesEmpresas WHERE IdEmpresa = @IdEmpresa ORDER BY Id DESC";
+
+        public const string ConfigInsertar =
+            "INSERT INTO ConfiguracionesEmpresas (IdEmpresa, AnioEjecucion, SignoCreditos, Moneda, Unidad, FechaCreacion, UsuarioModificacion, FechaModificacion) " +
+            "VALUES (@IdEmpresa, @AnioEjecucion, @SignoCreditos, @Moneda, @Unidad, GETDATE(), @UsuarioModificacion, GETDATE()); " +
+            "SELECT CAST(SCOPE_IDENTITY() AS INT)";
+
+        public const string ConfigActualizar =
+            "UPDATE ConfiguracionesEmpresas SET AnioEjecucion = @AnioEjecucion, SignoCreditos = @SignoCreditos, Moneda = @Moneda, Unidad = @Unidad, " +
+            "UsuarioModificacion = @UsuarioModificacion, FechaModificacion = GETDATE() WHERE Id = @Id";
+
+        public const string ConfigCategoriasPorDefecto =
+            "INSERT INTO ConfigCategorias (IdConfiguracion, NombreCategoria, Orden) VALUES " +
+            "(@Id, 'ACTIVO CORRIENTE', 1), (@Id, 'ACTIVO NO CORRIENTE', 2), (@Id, 'PASIVO CORRIENTE', 3), (@Id, 'PASIVO NO CORRIENTE', 4)";
+
+        public const string ConfigAjuste1PorDefecto =
+            "INSERT INTO ConfigAjuste1 (IdConfiguracion, NombreAjuste, Orden) VALUES (@Id, 'Ebitda', 1), (@Id, 'No Ebitda', 2)";
+
+        public const string ConfigAjuste2PorDefecto =
+            "INSERT INTO ConfigAjuste2 (IdConfiguracion, NombreAjuste, Orden) VALUES (@Id, 'GASTOS FIJOS', 1), (@Id, 'VARIABLES', 2), (@Id, 'OTROS GASTOS', 3)";
+
+        /// <summary>Listas de configuración: tipo → tabla, columna del nombre, mensajes y si admite reordenar. Los nombres de tabla/columna salen de aquí, nunca del usuario.</summary>
+        public sealed class ListaConfig
+        {
+            public string Tabla, ColumnaNombre, MsgAgregado, MsgEliminado; public bool Ordenable;
+            public string MaxOrden => "SELECT ISNULL(MAX(Orden),0) FROM " + Tabla + " WHERE IdConfiguracion = @IdConfiguracion";
+            public string Insertar => "INSERT INTO " + Tabla + " (IdConfiguracion, " + ColumnaNombre + ", Orden) VALUES (@IdConfiguracion, @Valor, @Orden); SELECT CAST(SCOPE_IDENTITY() AS INT)";
+            public string Eliminar => "DELETE FROM " + Tabla + " WHERE Id = @Id";
+            public string ActualizarOrden => "UPDATE " + Tabla + " SET Orden = @Orden WHERE Id = @Id";
+        }
+
+        public static readonly System.Collections.Generic.Dictionary<string, ListaConfig> ListasConfig = new System.Collections.Generic.Dictionary<string, ListaConfig>
+        {
+            ["Empresa"] = new ListaConfig { Tabla = "ConfigEmpresasConsolidar", ColumnaNombre = "NombreEmpresa", MsgAgregado = "Empresa agregada exitosamente", MsgEliminado = "Empresa eliminada exitosamente", Ordenable = true },
+            ["Pais"] = new ListaConfig { Tabla = "ConfigPaises", ColumnaNombre = "NombrePais", MsgAgregado = "País agregado exitosamente", MsgEliminado = "País eliminado exitosamente", Ordenable = true },
+            ["Categoria"] = new ListaConfig { Tabla = "ConfigCategorias", ColumnaNombre = "NombreCategoria", MsgAgregado = "Categoría agregada exitosamente", MsgEliminado = "Categoría eliminada exitosamente", Ordenable = true },
+            ["Tipo"] = new ListaConfig { Tabla = "ConfigTipos", ColumnaNombre = "NombreTipo", MsgAgregado = "Tipo agregado exitosamente", MsgEliminado = "Tipo eliminado exitosamente", Ordenable = true },
+            ["LineaNegocio"] = new ListaConfig { Tabla = "ConfigLineasNegocio", ColumnaNombre = "NombreLinea", MsgAgregado = "Línea de negocio agregada exitosamente", MsgEliminado = "Línea de negocio eliminada exitosamente", Ordenable = true },
+            ["Ajuste1"] = new ListaConfig { Tabla = "ConfigAjuste1", ColumnaNombre = "NombreAjuste", MsgAgregado = "Ajuste 1 agregado exitosamente", MsgEliminado = "Ajuste 1 eliminado exitosamente", Ordenable = true },
+            ["Ajuste2"] = new ListaConfig { Tabla = "ConfigAjuste2", ColumnaNombre = "NombreAjuste", MsgAgregado = "Ajuste 2 agregado exitosamente", MsgEliminado = "Ajuste 2 eliminado exitosamente", Ordenable = true },
+            // Solo agregar/eliminar: el SP de orden nunca lo incluyó.
+            ["AnoHistorico"] = new ListaConfig { Tabla = "ConfigAnosHistoricos", ColumnaNombre = "NombreAno", MsgAgregado = "Año histórico agregado exitosamente", MsgEliminado = "Año histórico eliminado exitosamente", Ordenable = false },
+        };
+
+        // ── Supuestos del balance ppto (antes sp_InicializarSupuestosBalancePpto) ──
+        public const string SupuestosYaTiene = "SELECT COUNT(*) FROM dbo.Rel_BalancePpto WHERE IdEmpresa = @IdEmpresa";
+
+        // Plantilla por defecto: BUFINS (IdEmpresa = 5); si no, la primera otra empresa que tenga filas.
+        public const string SupuestosEmpresaReferencia =
+            "SELECT CASE WHEN @IdEmpresa <> 5 AND EXISTS (SELECT 1 FROM dbo.Rel_BalancePpto WHERE IdEmpresa = 5) THEN 5 " +
+            "ELSE (SELECT TOP 1 IdEmpresa FROM dbo.Rel_BalancePpto WHERE IdEmpresa <> @IdEmpresa ORDER BY IdEmpresa) END";
+
+        public const string SupuestosColumnas =
+            "SELECT STUFF((SELECT ', ' + QUOTENAME(c.COLUMN_NAME) FROM INFORMATION_SCHEMA.COLUMNS c " +
+            "WHERE c.TABLE_NAME = 'Rel_BalancePpto' AND c.TABLE_SCHEMA = 'dbo' " +
+            "AND c.COLUMN_NAME NOT IN ('IdEmpresa','IdUsuarioCarga','FechaCarga','IdUsuarioModificacion','FechaModificacion','Valor') " +
+            "AND COLUMNPROPERTY(OBJECT_ID('dbo.Rel_BalancePpto'), c.COLUMN_NAME, 'IsIdentity') = 0 " +
+            "AND COLUMNPROPERTY(OBJECT_ID('dbo.Rel_BalancePpto'), c.COLUMN_NAME, 'IsComputed') = 0 " +
+            "ORDER BY c.ORDINAL_POSITION FOR XML PATH('')), 1, 2, '')";
+
+        /// <summary>Copia la estructura de la empresa de referencia con Valor NULL. {0} = lista de columnas (ya con QUOTENAME, salida de <see cref="SupuestosColumnas"/>).</summary>
+        public const string SupuestosInsertarPlantilla =
+            "INSERT INTO dbo.Rel_BalancePpto ({0}, Valor, IdEmpresa, IdUsuarioCarga, FechaCarga) " +
+            "SELECT {0}, NULL, @IdEmpresa, @IdUsuario, GETDATE() FROM dbo.Rel_BalancePpto WHERE IdEmpresa = @Ref";
     }
 }

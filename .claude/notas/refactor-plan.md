@@ -153,3 +153,9 @@ F2 limpieza sin riesgo → F3 datos → F4 DI → F5 dividir/base informes → F
 - Errores técnicos al crear/editar empresa o crear reporte salen por `MensajeErrorHelper` (antes `ERROR_MESSAGE()` crudo).
 - Retirada la ruta pública `Acceso/Registrar` (sin vista, sin enlaces, llamaba a `sp_RegistrarUsuario` con 2 de 10 parámetros).
 - SP aún en la BD hasta la Fase 5; `Migrados` del test guardián ampliado. Pendiente: scripts `Retirar_Fase2_*` tras publicar.
+
+## Migración de SP a código — Fase 3 (2026-12-09)
+
+- `ConfiguracionEmpresaService` (GuardarConfiguracionBasica, Agregar/Eliminar/ActualizarOrden de ítems) y `SupuestosBalancePptoService.Inicializar` sin SP. Tablas/columnas de las listas en `ComandosBase.ListasConfig` (nunca del usuario); `AnoHistorico` solo agregar/eliminar (como el SP).
+- Variantes con `Bd.Tx` (`Bd.Tx.Sobre(conn, tx)`) para que el cierre de año en `ConfiguracionEmpresaController` comparta su transacción. Cambio: antes los SP tragaban sus errores dentro de esa transacción; ahora un fallo lanza y el cierre completo se deshace.
+- Pendiente: `Retirar_Fase3_*` tras publicar; Fase 4 `SP_ValidarPlantillaInicial`; Fase 5 DROP.

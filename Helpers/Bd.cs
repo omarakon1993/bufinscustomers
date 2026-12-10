@@ -122,17 +122,21 @@ namespace bufinscustomers.Helpers
             private readonly SqlTransaction _tx;
             internal Tx(SqlConnection cn, SqlTransaction tx) { _cn = cn; _tx = tx; }
 
-            private SqlCommand Comando(string texto, object? parametros)
+            /// <summary>Envuelve una conexión y transacción ya abiertas (p. ej. las de un proceso largo que abre la suya).</summary>
+            public static Tx Sobre(SqlConnection cn, SqlTransaction tx) => new Tx(cn, tx);
+
+            private SqlCommand Comando(string texto, object? parametros, int? timeoutSeg = null)
             {
                 var cmd = new SqlCommand(texto, _cn, _tx);
+                if (timeoutSeg.HasValue) cmd.CommandTimeout = timeoutSeg.Value;
                 foreach (var p in Parametros(parametros)) cmd.Parameters.Add(p);
                 return cmd;
             }
 
             /// <summary>INSERT/UPDATE/DELETE: devuelve las filas afectadas.</summary>
-            public int Ejecutar(string texto, object? parametros = null)
+            public int Ejecutar(string texto, object? parametros = null, int? timeoutSeg = null)
             {
-                using (var cmd = Comando(texto, parametros)) return cmd.ExecuteNonQuery();
+                using (var cmd = Comando(texto, parametros, timeoutSeg)) return cmd.ExecuteNonQuery();
             }
 
             /// <summary>Primera columna de la primera fila convertida a T (default si no hay fila o es NULL).</summary>

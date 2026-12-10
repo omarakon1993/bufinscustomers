@@ -197,29 +197,17 @@ namespace bufinscustomers.Services
         {
             bool resultado = false;
             mensaje = string.Empty;
-
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
+            try
             {
-                SqlCommand cmd = new SqlCommand("sp_GuardarConfiguracionBasica", cn);
-                cmd.CommandType = CommandType.StoredProcedure;
-                
-                cmd.Parameters.AddWithValue("@IdEmpresa", config.IdEmpresa);
-                cmd.Parameters.AddWithValue("@AnioEjecucion", config.AnioEjecucion);
-                cmd.Parameters.AddWithValue("@SignoCreditos", config.SignoCreditos ?? string.Empty);
-                cmd.Parameters.AddWithValue("@Moneda", config.Moneda);
-                cmd.Parameters.AddWithValue("@Unidad", config.Unidad);
-                cmd.Parameters.AddWithValue("@UsuarioModificacion", idUsuario);
-                
-                cmd.Parameters.Add("@Resultado", SqlDbType.Bit).Direction = ParameterDirection.Output;
-                cmd.Parameters.Add("@Mensaje", SqlDbType.VarChar, 255).Direction = ParameterDirection.Output;
-
-                cn.Open();
-                cmd.ExecuteNonQuery();
-                
-                resultado = Convert.ToBoolean(cmd.Parameters["@Resultado"].Value);
-                mensaje = cmd.Parameters["@Mensaje"].Value?.ToString() ?? string.Empty;
+                string msg = string.Empty;
+                resultado = Bd.EnTransaccion(CadenaConexion, tx => GuardarConfiguracionBasica(tx, config, idUsuario, out msg));
+                mensaje = msg;
             }
-
+            catch (Exception ex)
+            {
+                resultado = false;
+                mensaje = "Error: " + MensajeErrorHelper.Crear(ex, "ConfiguracionEmpresaService.GuardarConfiguracionBasica");
+            }
             return resultado;
         }
 
@@ -235,30 +223,18 @@ namespace bufinscustomers.Services
             bool resultado = false;
             mensaje = string.Empty;
             idInsertado = 0;
-
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
+            try
             {
-                SqlCommand cmd = new SqlCommand("sp_AgregarItemConfiguracion", cn);
-                cmd.CommandType = CommandType.StoredProcedure;
-                
-                cmd.Parameters.AddWithValue("@Tipo", tipo);
-                cmd.Parameters.AddWithValue("@IdConfiguracion", idConfiguracion);
-                cmd.Parameters.AddWithValue("@Valor", valor);
-                
-                cmd.Parameters.Add("@Resultado", SqlDbType.Bit).Direction = ParameterDirection.Output;
-                cmd.Parameters.Add("@Mensaje", SqlDbType.VarChar, 255).Direction = ParameterDirection.Output;
-                cmd.Parameters.Add("@IdInsertado", SqlDbType.Int).Direction = ParameterDirection.Output;
-
-                cn.Open();
-                cmd.ExecuteNonQuery();
-                
-                resultado = Convert.ToBoolean(cmd.Parameters["@Resultado"].Value);
-                mensaje = cmd.Parameters["@Mensaje"].Value?.ToString() ?? string.Empty;
-                
-                if (cmd.Parameters["@IdInsertado"].Value != DBNull.Value)
-                    idInsertado = Convert.ToInt32(cmd.Parameters["@IdInsertado"].Value);
+                string msg = string.Empty; int id = 0;
+                resultado = Bd.EnTransaccion(CadenaConexion, tx => AgregarItemConfiguracion(tx, tipo, idConfiguracion, valor, out msg, out id));
+                mensaje = msg;
+                idInsertado = id;
             }
-
+            catch (Exception ex)
+            {
+                resultado = false;
+                mensaje = "Error: " + MensajeErrorHelper.Crear(ex, "ConfiguracionEmpresaService.AgregarItemConfiguracion");
+            }
             return resultado;
         }
 
@@ -270,24 +246,23 @@ namespace bufinscustomers.Services
             bool resultado = false;
             mensaje = string.Empty;
 
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
+            // Antes sp_EliminarItemConfiguracion.
+            try
             {
-                SqlCommand cmd = new SqlCommand("sp_EliminarItemConfiguracion", cn);
-                cmd.CommandType = CommandType.StoredProcedure;
-                
-                cmd.Parameters.AddWithValue("@Tipo", tipo);
-                cmd.Parameters.AddWithValue("@Id", id);
-                
-                cmd.Parameters.Add("@Resultado", SqlDbType.Bit).Direction = ParameterDirection.Output;
-                cmd.Parameters.Add("@Mensaje", SqlDbType.VarChar, 255).Direction = ParameterDirection.Output;
-
-                cn.Open();
-                cmd.ExecuteNonQuery();
-                
-                resultado = Convert.ToBoolean(cmd.Parameters["@Resultado"].Value);
-                mensaje = cmd.Parameters["@Mensaje"].Value?.ToString() ?? string.Empty;
+                if (!ComandosBase.ListasConfig.TryGetValue(tipo ?? "", out var lista))
+                {
+                    mensaje = "Tipo de configuración no válido";
+                    return false;
+                }
+                Bd.Ejecutar(CadenaConexion, lista.Eliminar, new { Id = id });
+                resultado = true;
+                mensaje = lista.MsgEliminado;
             }
-
+            catch (Exception ex)
+            {
+                resultado = false;
+                mensaje = "Error: " + MensajeErrorHelper.Crear(ex, "ConfiguracionEmpresaService.EliminarItemConfiguracion");
+            }
             return resultado;
         }
 
@@ -299,25 +274,85 @@ namespace bufinscustomers.Services
             bool resultado = false;
             mensaje = string.Empty;
 
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
+            // Antes sp_ActualizarOrdenConfiguracion: «1,2,3» → Orden 1,2,3. Todo o nada.
+            try
             {
-                SqlCommand cmd = new SqlCommand("sp_ActualizarOrdenConfiguracion", cn);
-                cmd.CommandType = CommandType.StoredProcedure;
-                
-                cmd.Parameters.AddWithValue("@Tipo", tipo);
-                cmd.Parameters.AddWithValue("@IdsOrdenados", idsOrdenados);
-                
-                cmd.Parameters.Add("@Resultado", SqlDbType.Bit).Direction = ParameterDirection.Output;
-                cmd.Parameters.Add("@Mensaje", SqlDbType.VarChar, 255).Direction = ParameterDirection.Output;
-
-                cn.Open();
-                cmd.ExecuteNonQuery();
-                
-                resultado = Convert.ToBoolean(cmd.Parameters["@Resultado"].Value);
-                mensaje = cmd.Parameters["@Mensaje"].Value?.ToString() ?? string.Empty;
+                if (!ComandosBase.ListasConfig.TryGetValue(tipo ?? "", out var lista) || !lista.Ordenable)
+                {
+                    mensaje = "Tipo de configuración no válido";
+                    return false;
+                }
+                var ids = new List<int>();
+                foreach (var parte in ((idsOrdenados ?? "") + ",").Split(','))
+                {
+                    if (!int.TryParse(parte, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int idItem))
+                    {
+                        if (parte.Length == 0) continue; // coma final
+                        throw new FormatException("La lista de ids contiene un valor que no es numérico.");
+                    }
+                    ids.Add(idItem);
+                }
+                Bd.EnTransaccion(CadenaConexion, tx =>
+                {
+                    int orden = 1;
+                    foreach (int idItem in ids)
+                        tx.Ejecutar(lista.ActualizarOrden, new { Id = idItem, Orden = orden++ });
+                    return true;
+                });
+                resultado = true;
+                mensaje = "Orden actualizado exitosamente";
             }
-
+            catch (Exception ex)
+            {
+                resultado = false;
+                mensaje = "Error: " + MensajeErrorHelper.Crear(ex, "ConfiguracionEmpresaService.ActualizarOrdenConfiguracion");
+            }
             return resultado;
+        }
+
+        /// <summary>Guardar configuración básica dentro de una transacción ya abierta (la usa también el cierre de año). Lanza si falla.</summary>
+        public bool GuardarConfiguracionBasica(Bd.Tx tx, ConfiguracionEmpresa config, int idUsuario, out string mensaje)
+        {
+            var p = new
+            {
+                config.IdEmpresa, config.AnioEjecucion, SignoCreditos = config.SignoCreditos ?? string.Empty,
+                config.Moneda, config.Unidad, UsuarioModificacion = idUsuario
+            };
+            int? idConfig = tx.Escalar<int?>(ComandosBase.ConfigIdPorEmpresa, new { config.IdEmpresa });
+            if (idConfig == null)
+            {
+                int nuevo = tx.Escalar<int>(ComandosBase.ConfigInsertar, p);
+                // Valores por defecto de una configuración nueva.
+                tx.Ejecutar(ComandosBase.ConfigCategoriasPorDefecto, new { Id = nuevo });
+                tx.Ejecutar(ComandosBase.ConfigAjuste1PorDefecto, new { Id = nuevo });
+                tx.Ejecutar(ComandosBase.ConfigAjuste2PorDefecto, new { Id = nuevo });
+                mensaje = "Configuración creada exitosamente";
+            }
+            else
+            {
+                tx.Ejecutar(ComandosBase.ConfigActualizar, new
+                {
+                    Id = idConfig.Value, config.AnioEjecucion, SignoCreditos = config.SignoCreditos ?? string.Empty,
+                    config.Moneda, config.Unidad, UsuarioModificacion = idUsuario
+                });
+                mensaje = "Configuración actualizada exitosamente";
+            }
+            return true;
+        }
+
+        /// <summary>Agregar un ítem a una lista dentro de una transacción ya abierta. Tipo inválido → false; fallo de BD → lanza.</summary>
+        public bool AgregarItemConfiguracion(Bd.Tx tx, string tipo, int idConfiguracion, string valor, out string mensaje, out int idInsertado)
+        {
+            idInsertado = 0;
+            if (!ComandosBase.ListasConfig.TryGetValue(tipo ?? "", out var lista))
+            {
+                mensaje = "Tipo de configuración no válido";
+                return false;
+            }
+            int maxOrden = tx.Escalar<int>(lista.MaxOrden, new { IdConfiguracion = idConfiguracion });
+            idInsertado = tx.Escalar<int>(lista.Insertar, new { IdConfiguracion = idConfiguracion, Valor = valor, Orden = maxOrden + 1 });
+            mensaje = lista.MsgAgregado;
+            return true;
         }
 
         #endregion

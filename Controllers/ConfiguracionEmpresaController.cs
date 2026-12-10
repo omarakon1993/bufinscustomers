@@ -428,32 +428,17 @@ namespace bufinscustomers.Controllers
                             }
 
                             // 3. Registrar año anterior como histórico
-                            using (var cmd = new Microsoft.Data.SqlClient.SqlCommand("sp_AgregarItemConfiguracion", conn, tx))
-                            {
-                                cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                                cmd.Parameters.AddWithValue("@Tipo", "AnoHistorico");
-                                cmd.Parameters.AddWithValue("@IdConfiguracion", config.Id);
-                                cmd.Parameters.AddWithValue("@Valor", anioActual.ToString());
-                                cmd.Parameters.Add("@Resultado", System.Data.SqlDbType.Bit).Direction = System.Data.ParameterDirection.Output;
-                                cmd.Parameters.Add("@Mensaje", System.Data.SqlDbType.VarChar, 255).Direction = System.Data.ParameterDirection.Output;
-                                cmd.Parameters.Add("@IdInsertado", System.Data.SqlDbType.Int).Direction = System.Data.ParameterDirection.Output;
-                                cmd.ExecuteNonQuery();
-                            }
+                            // Mismas reglas que antes en una sola transacción: si algo falla, el cierre completo se deshace.
+                            var txCierre = Bd.Tx.Sobre(conn, tx);
+                            _configuracionService.AgregarItemConfiguracion(txCierre, "AnoHistorico", config.Id, anioActual.ToString(), out _, out _);
 
                             // 4. Actualizar AnioEjecucion al nuevo año
-                            using (var cmd = new Microsoft.Data.SqlClient.SqlCommand("sp_GuardarConfiguracionBasica", conn, tx))
+                            var configNueva = new ConfiguracionEmpresa
                             {
-                                cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                                cmd.Parameters.AddWithValue("@IdEmpresa", idEmpresa);
-                                cmd.Parameters.AddWithValue("@AnioEjecucion", nuevoAnio);
-                                cmd.Parameters.AddWithValue("@SignoCreditos", config.SignoCreditos ?? string.Empty);
-                                cmd.Parameters.AddWithValue("@Moneda", config.Moneda);
-                                cmd.Parameters.AddWithValue("@Unidad", config.Unidad);
-                                cmd.Parameters.AddWithValue("@UsuarioModificacion", usuario.Id);
-                                cmd.Parameters.Add("@Resultado", System.Data.SqlDbType.Bit).Direction = System.Data.ParameterDirection.Output;
-                                cmd.Parameters.Add("@Mensaje", System.Data.SqlDbType.VarChar, 255).Direction = System.Data.ParameterDirection.Output;
-                                cmd.ExecuteNonQuery();
-                            }
+                                IdEmpresa = idEmpresa, AnioEjecucion = nuevoAnio, SignoCreditos = config.SignoCreditos ?? string.Empty,
+                                Moneda = config.Moneda, Unidad = config.Unidad
+                            };
+                            _configuracionService.GuardarConfiguracionBasica(txCierre, configNueva, usuario.Id, out _);
 
                             // 5. Registrar en auditoría
                             using (var cmd = new Microsoft.Data.SqlClient.SqlCommand(@"

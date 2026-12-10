@@ -56,7 +56,9 @@ namespace Bufins.Pruebas
             "sp_ObtenerOpcionesMenuUsuarioConEstado", "sp_ObtenerReportes", "sp_ObtenerUsuarios",
             // Fase 2 (2026-12-09)
             "sp_RegistrarEmpresa", "sp_EditarEmpresa", "sp_EliminarEmpresa", "sp_RegistrarReporte", "sp_EditarReporte", "sp_EliminarReporte",
-            "SP_RegistrarUsuario", "SP_EditarUsuario", "sp_EliminarUsuario", "sp_CambiarClaveUsuario", "sp_GuardarImagenUsuario"
+            "SP_RegistrarUsuario", "SP_EditarUsuario", "sp_EliminarUsuario", "sp_CambiarClaveUsuario", "sp_GuardarImagenUsuario",
+            // Fase 3 (2026-12-09)
+            "sp_GuardarConfiguracionBasica", "sp_AgregarItemConfiguracion", "sp_EliminarItemConfiguracion", "sp_ActualizarOrdenConfiguracion", "sp_InicializarSupuestosBalancePpto"
         };
 
         [Fact]
