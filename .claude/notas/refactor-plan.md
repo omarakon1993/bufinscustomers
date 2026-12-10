@@ -132,3 +132,9 @@ ot defined, Manejador no encontrado, Uncaught): sin errores.
 
 ## Orden
 F2 limpieza sin riesgo → F3 datos → F4 DI → F5 dividir/base informes → F6 plataforma (nulabilidad, async, Compat) → F7 frontend → **F9 resumen del refactor (qué se redujo y cómo se hizo; se entrega ANTES de la F8; métricas contra la etiqueta `base-pre-refactor-2026-11-16`)** → F8 documentación técnica (se mantiene intacta tal como se definió) (`App_Data/Documentacion/Tecnica/`, con glosario de C#/.NET con ejemplos del propio código). Comentarios de una línea (español, solo el «porqué») se agregan módulo a módulo en cada fase.
+
+## Migración de SP a código — Fase 0 (HECHA 2026-12-09, sin comitear)
+- Objetivo: dejar de depender de los SP (salvo los 8 `sp_Modelo*` y, por la paridad Excel↔API, `sp_ValidarCargueStaging` / `sp_ConfirmarCargueStaging`) y pasar su lógica a servicios con `Helpers/Bd.cs`. Fases: 1 lecturas `sp_Obtener*` (10) · 2 altas/ediciones/bajas de empresas, usuarios y reportes (11) · 3 configuración por empresa (5) · 4 `SP_ValidarPlantillaInicial` (verificar si sigue vivo) · 5 retiro por renombrado `zz_` + observación + `DROP`.
+- Fase 0: las 38 definiciones respaldadas en `Sql/Procedimientos/*.sql` (extraídas de `sys.sql_modules`, solo lectura) + mapa `Sql/Procedimientos/README.md` (fase, parámetros, quién lo llama, notas) + prueba guardián `Tests/Bufins.Pruebas/InventarioProcedimientosTests.cs` (todo SP usado en código tiene respaldo; cada respaldo define su nombre; el README los lista). Al migrar un SP se actualiza su fila del README; al retirarlo se conserva el `.sql` como histórico.
+- `sp_ValidarCargueStaging_Backup` no lo usa nadie: retiro preparado en `Sql/Procedimientos/Retirar_sp_ValidarCargueStaging_Backup.sql` (manual, no ejecutado).
+- Pruebas de comportamiento (golden master) de cada SP se escriben en su fase, comparando SP vs código nuevo contra una BD de pruebas; nunca contra producción.
