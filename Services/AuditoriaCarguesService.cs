@@ -1,3 +1,4 @@
+using bufinscustomers.Helpers;
 using bufinscustomers.Models;
 using System;
 using System.Collections.Generic;
@@ -42,9 +43,8 @@ namespace bufinscustomers.Services
 
             using (SqlConnection connection = new SqlConnection(CadenaConexion))
             {
-                using (SqlCommand command = new SqlCommand("sp_ObtenerAuditoriaCarguesPorEmpresa", connection))
+                using (SqlCommand command = new SqlCommand(ConsultasBase.AuditoriaCargues, connection))
                 {
-                    command.CommandType = CommandType.StoredProcedure;
                     command.Parameters.AddWithValue("@IdEmpresa", idEmpresa.HasValue ? (object)idEmpresa.Value : DBNull.Value);
                     connection.Open();
 

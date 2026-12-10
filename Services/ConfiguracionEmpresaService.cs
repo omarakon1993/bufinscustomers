@@ -24,9 +24,8 @@ namespace bufinscustomers.Services
 
             using (SqlConnection connection = new SqlConnection(CadenaConexion))
             {
-                using (SqlCommand command = new SqlCommand("sp_ObtenerConfiguracionPorEmpresa", connection))
+                using (SqlCommand command = new SqlCommand(ConsultasBase.ConfiguracionPorEmpresa, connection))
                 {
-                    command.CommandType = CommandType.StoredProcedure;
                     command.Parameters.AddWithValue("@IdEmpresa", idEmpresa);
                     connection.Open();
 
@@ -345,14 +344,13 @@ namespace bufinscustomers.Services
         {
             List<Empresas> empresas = new List<Empresas>();
 
-            Bd.Leer(CadenaConexion, "sp_ObtenerEmpresas",
+            Bd.Leer(CadenaConexion, ConsultasBase.Empresas,
                 null,
                 reader => empresas.Add(new Empresas
                     {
                         Id = Convert.ToInt32(reader["EmpId"]),
                         Nombre = reader["EmpNombre"]?.ToString()
-                    }),
-                esSp: true);
+                    }));
 
             return empresas;
         }

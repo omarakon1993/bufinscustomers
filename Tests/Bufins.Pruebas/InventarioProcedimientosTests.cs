@@ -48,6 +48,33 @@ namespace Bufins.Pruebas
             Assert.True(faltan.Count == 0, "SP usados en el código sin definición en Sql/Procedimientos: " + string.Join(", ", faltan));
         }
 
+        /// <summary>SP ya migrados a código: el código no debe volver a llamarlos (siguen en la BD hasta la fase de retiro).</summary>
+        private static readonly string[] Migrados =
+        {
+            "sp_ObtenerAlertasHome", "sp_ObtenerAuditoriaCarguesPorEmpresa", "sp_ObtenerCodigosPermisosUsuario",
+            "sp_ObtenerConfiguracionPorEmpresa", "sp_ObtenerEmpresas", "sp_ObtenerMenuUsuario", "sp_ObtenerModelosEjecucion",
+            "sp_ObtenerOpcionesMenuUsuarioConEstado", "sp_ObtenerReportes", "sp_ObtenerUsuarios"
+        };
+
+        [Fact]
+        public void LosSpMigradosYaNoSeUsanEnElCodigo()
+        {
+            var raiz = RaizRepo();
+            var usados = new List<string>();
+            foreach (var carpeta in CarpetasCodigo)
+            {
+                var ruta = Path.Combine(raiz, carpeta);
+                if (!Directory.Exists(ruta)) continue;
+                foreach (var f in Directory.GetFiles(ruta, "*.cs", SearchOption.AllDirectories))
+                {
+                    var texto = File.ReadAllText(f);
+                    foreach (var n in Migrados)
+                        if (Regex.IsMatch(texto, @"""(?:dbo\.)?" + n + @"""", RegexOptions.IgnoreCase)) usados.Add(n + " en " + Path.GetFileName(f));
+                }
+            }
+            Assert.True(usados.Count == 0, "SP migrados que el código volvió a usar: " + string.Join("; ", usados));
+        }
+
         [Fact]
         public void CadaRespaldoDefineElProcedimientoDeSuNombre()
         {

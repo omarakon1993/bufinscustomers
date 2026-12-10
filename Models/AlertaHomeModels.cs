@@ -1,7 +1,7 @@
 namespace bufinscustomers.Models
 {
     /// <summary>
-    /// Un hallazgo devuelto por <c>sp_ObtenerAlertasHome</c> (mismas columnas que <c>CarguesLotesErrores</c>
+    /// Un hallazgo devuelto por <c>AlertasHomeService</c> (mismas columnas que <c>CarguesLotesErrores</c>
     /// más la empresa). <see cref="Severidad"/>: "Error" / "Advertencia" / "Info".
     /// </summary>
     public class AlertaHome

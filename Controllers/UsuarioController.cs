@@ -119,7 +119,7 @@ namespace bufinscustomers.Controllers
         {
             List<Usuarios> usuarios = new List<Usuarios>();
 
-            Bd.Leer(CadenaConexion, "sp_ObtenerUsuarios",
+            Bd.Leer(CadenaConexion, ConsultasBase.Usuarios,
                 null,
                 reader =>
                 {
@@ -149,8 +149,7 @@ namespace bufinscustomers.Controllers
                     }
 
                     usuarios.Add(usuario);
-                },
-                esSp: true);
+                });
 
             return usuarios.OrderBy(u => u.Id).ToList();
         }

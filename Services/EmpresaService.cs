@@ -44,7 +44,7 @@ namespace bufinscustomers.Services
         {
             List<Empresas> empresas = new List<Empresas>();
 
-            Bd.Leer(CadenaConexion, "sp_ObtenerEmpresas",
+            Bd.Leer(CadenaConexion, ConsultasBase.Empresas,
                 null,
                 reader =>
                 {
@@ -58,8 +58,7 @@ namespace bufinscustomers.Services
                     try { empresa.Abreviatura = reader["EmpAbreviatura"] != DBNull.Value ? (string)reader["EmpAbreviatura"] : string.Empty; }
                     catch (IndexOutOfRangeException) { }
                     empresas.Add(empresa);
-                },
-                esSp: true);
+                });
 
             AsignarGrupoEmpresarial(empresas);
             AsignarPaginaWeb(empresas);

@@ -1,55 +1,59 @@
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Linq;
+using bufinscustomers.Helpers;
 using bufinscustomers.Models;
 
 namespace bufinscustomers.Services
 {
     /// <summary>
-    /// Alertas del Home. Ejecuta <c>dbo.sp_ObtenerAlertasHome</c>, cuyas reglas (un BLOQUE por alerta) viven
-    /// íntegramente en el SP — igual que <c>sp_ValidarCargueStaging</c>: agregar una alerta = un bloque más
-    /// ahí, sin tocar C#. Ver <c>Sql/StoredProcedures/sp_ObtenerAlertasHome.sql</c>.
+    /// Alertas del Home. Antes las generaba <c>dbo.sp_ObtenerAlertasHome</c> (un bloque SQL por regla; en la BD no
+    /// había ninguna regla cargada, así que siempre devolvía vacío). Ahora cada regla es una función de C# registrada
+    /// en <see cref="Reglas"/>: recibe las empresas del alcance del usuario y devuelve sus hallazgos. Mismo esquema de
+    /// hallazgo que antes (<see cref="AlertaHome"/>: severidad Error / Advertencia / Info, textos en ES y EN).
+    /// Para agregar una alerta: escribir la regla (leer con <c>Bd</c>, nunca datos fuera de la empresa) y agregarla a la lista.
     /// </summary>
     public class AlertasHomeService : BaseService
     {
+        /// <summary>Empresa dentro del alcance del usuario.</summary>
+        public sealed class EmpresaAlcance
+        {
+            public int IdEmpresa { get; set; }
+            public string Nombre { get; set; }
+        }
+
+        /// <summary>Una regla: (cadena de conexión, empresas del alcance) → hallazgos. Sin reglas, no hay consulta alguna.</summary>
+        private static readonly List<Func<string, IReadOnlyList<EmpresaAlcance>, IEnumerable<AlertaHome>>> Reglas =
+            new List<Func<string, IReadOnlyList<EmpresaAlcance>, IEnumerable<AlertaHome>>>();
+
         /// <param name="idsEmpresas">Empresas visibles para el usuario; <c>null</c> = todas (Super Admin).
         /// Lista vacía = ninguna (no se consulta).</param>
         public List<AlertaHome> Obtener(List<int> idsEmpresas)
         {
             var lista = new List<AlertaHome>();
             if (idsEmpresas != null && idsEmpresas.Count == 0) return lista;
+            if (Reglas.Count == 0) return lista;
 
-            using (var cn = new SqlConnection(CadenaConexion))
-            using (var cmd = new SqlCommand("sp_ObtenerAlertasHome", cn) { CommandType = CommandType.StoredProcedure, CommandTimeout = 60 })
-            {
-                cmd.Parameters.AddWithValue("@IdsEmpresas",
-                    idsEmpresas == null ? (object)DBNull.Value : string.Join(",", idsEmpresas.Distinct()));
-                cn.Open();
-                using (var r = cmd.ExecuteReader())
+            var permitidas = idsEmpresas == null ? null : new HashSet<int>(idsEmpresas);
+            IReadOnlyList<EmpresaAlcance> empresas = Bd.Lista(CadenaConexion,
+                "SELECT EmpId, EmpNombre FROM dbo.Empresas", null,
+                r => new EmpresaAlcance { IdEmpresa = Convert.ToInt32(r["EmpId"]), Nombre = r["EmpNombre"] == DBNull.Value ? null : r["EmpNombre"].ToString() })
+                .Where(e => permitidas == null || permitidas.Contains(e.IdEmpresa)).ToList();
+
+            var nombres = empresas.ToDictionary(e => e.IdEmpresa, e => e.Nombre);
+            foreach (var regla in Reglas)
+                foreach (var a in regla(CadenaConexion, empresas))
                 {
-                    // 1.er result set: CodMessage / ErrorMessage / totales (mismo cierre que sp_ValidarCargueStaging).
-                    if (!r.Read() || Convert.ToInt32(r["CodMessage"]) != 1)
-                        throw new InvalidOperationException(
-                            "sp_ObtenerAlertasHome: " + (r.HasRows && r["ErrorMessage"] != DBNull.Value ? r["ErrorMessage"].ToString() : "sin respuesta"));
-
-                    // 2.º result set: un renglón por alerta.
-                    if (r.NextResult())
-                        while (r.Read())
-                            lista.Add(new AlertaHome
-                            {
-                                IdEmpresa     = Convert.ToInt32(r["IdEmpresa"]),
-                                NombreEmpresa = r["NombreEmpresa"] == DBNull.Value ? null : r["NombreEmpresa"].ToString(),
-                                Severidad     = r["Severidad"].ToString(),
-                                CodigoRegla   = r["CodigoRegla"] == DBNull.Value ? null : r["CodigoRegla"].ToString(),
-                                Titulo        = r["Titulo"] == DBNull.Value ? null : r["Titulo"].ToString(),
-                                TituloEn      = r["TituloEn"] == DBNull.Value ? null : r["TituloEn"].ToString(),
-                                Mensaje       = r["Mensaje"] == DBNull.Value ? null : r["Mensaje"].ToString(),
-                                MensajeEn     = r["MensajeEn"] == DBNull.Value ? null : r["MensajeEn"].ToString()
-                            });
+                    if (!nombres.TryGetValue(a.IdEmpresa, out var nombre)) continue;   // solo empresas del alcance
+                    a.NombreEmpresa = nombre;
+                    lista.Add(a);
                 }
-            }
-            return lista;
+
+            return lista
+                .OrderBy(a => a.Severidad == "Error" ? 0 : a.Severidad == "Advertencia" ? 1 : 2)
+                .ThenBy(a => a.NombreEmpresa, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(a => a.CodigoRegla, StringComparer.Ordinal)
+                .ToList();
         }
     }
 }

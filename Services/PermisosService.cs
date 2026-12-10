@@ -20,7 +20,7 @@ namespace bufinscustomers.Services
         {
             var opciones = new List<OpcionMenuUsuarioViewModel>();
 
-            Bd.Leer(CadenaConexion, "sp_ObtenerOpcionesMenuUsuarioConEstado",
+            Bd.Leer(CadenaConexion, ConsultasBase.OpcionesMenuConEstado,
                 new { IdUsuario = idUsuario },
                 reader =>
                 {
@@ -49,8 +49,7 @@ namespace bufinscustomers.Services
                     catch (IndexOutOfRangeException) { }
 
                     opciones.Add(vm);
-                },
-                esSp: true);
+                });
 
             // Menús personalizados por empresa: no ofrecer al usuario opciones de otra empresa.
             var noAplican = ObtenerIdsOpcionesNoAplicables(idUsuario);
@@ -112,10 +111,11 @@ namespace bufinscustomers.Services
         {
             var opciones = new List<MenuOpciones>();
 
-            Bd.Leer(CadenaConexion, "sp_ObtenerMenuUsuario",
-                new { IdUsuario = idUsuario, NivelAdmin = nivelAdmin },
-                reader => opciones.Add(LeerMenuOpcion(reader)),
-                esSp: true);
+            // Super Admin: todas las opciones activas; Admin 0/1: solo las asignadas (antes sp_ObtenerMenuUsuario).
+            Bd.Leer(CadenaConexion,
+                nivelAdmin == 2 ? ConsultasBase.MenuTodasActivas : ConsultasBase.MenuAsignadas,
+                nivelAdmin == 2 ? null : new { IdUsuario = idUsuario },
+                reader => opciones.Add(LeerMenuOpcion(reader)));
 
             // Menús personalizados por empresa (Super Admin ve todo).
             if (nivelAdmin != 2)
@@ -135,10 +135,9 @@ namespace bufinscustomers.Services
         {
             var codigos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            Bd.Leer(CadenaConexion, "sp_ObtenerCodigosPermisosUsuario",
+            Bd.Leer(CadenaConexion, ConsultasBase.CodigosPermisosUsuario,
                 new { IdUsuario = idUsuario },
-                reader => codigos.Add(reader["Codigo"].ToString()),
-                esSp: true);
+                reader => codigos.Add(reader["Codigo"].ToString()));
 
             // Un permiso asignado de una opción personalizada de OTRA empresa no cuenta (p. ej. el usuario
             // cambió de empresa): el código también se descarta para TienePermiso().

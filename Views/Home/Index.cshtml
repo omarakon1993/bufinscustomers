@@ -175,7 +175,7 @@
                 </span>
             </div>
 
-            <!-- 3. Alertas Bufins (las genera sp_ObtenerAlertasHome por AJAX) -->
+            <!-- 3. Alertas Bufins (las genera AlertasHomeService por AJAX) -->
             <div class="dash-card" id="alertas-section">
                 <div class="dash-card-hdr dash-section-toggle" data-target="sec-alertas-body" title="@Resources.Strings.Home_TooltipColapsar">
                     <i class="fas fa-shield-alt"></i>
@@ -848,7 +848,7 @@
         });
     }
 
-    // ── Alertas (sp_ObtenerAlertasHome) ──
+    // ── Alertas (AlertasHomeService) ──
     function cargarAlertas() {
         var $grid = $('#alertas-grid');
         var $badge = $('#alertas-badge');

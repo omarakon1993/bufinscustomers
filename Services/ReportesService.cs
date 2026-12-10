@@ -12,7 +12,7 @@ namespace bufinscustomers.Services
         {
             List<Reportes> reportes = new List<Reportes>();
 
-            Bd.Leer(CadenaConexion, "sp_ObtenerReportes",
+            Bd.Leer(CadenaConexion, ConsultasBase.Reportes,
                 null,
                 reader =>
                 {
@@ -26,8 +26,7 @@ namespace bufinscustomers.Services
                     reporte.EnlaceHTML = reader["EnlaceHTML"].ToString();
                     reporte.NombreEmpresa = reader["NombreEmpresa"]?.ToString();
                     reportes.Add(reporte);
-                },
-                esSp: true);
+                });
 
             return reportes;
         }
@@ -106,7 +105,7 @@ namespace bufinscustomers.Services
         {
             List<Empresas> empresas = new List<Empresas>();
 
-            Bd.Leer(CadenaConexion, "sp_ObtenerEmpresas",
+            Bd.Leer(CadenaConexion, ConsultasBase.Empresas,
                 null,
                 reader =>
                 {
@@ -114,8 +113,7 @@ namespace bufinscustomers.Services
                     empresa.Id = (int)reader["EmpId"];
                     empresa.Nombre = (string)reader["EmpNombre"];
                     empresas.Add(empresa);
-                },
-                esSp: true);
+                });
 
             return empresas;
         }

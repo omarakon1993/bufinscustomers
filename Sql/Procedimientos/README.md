@@ -8,7 +8,7 @@ Copia de las definiciones **tal como estaban en la BD el 2026-12-09** (extraída
 
 - **Se quedan:** los 8 `sp_Modelo*` y, por la regla de paridad Excel↔API, `sp_ValidarCargueStaging` y `sp_ConfirmarCargueStaging` (únicos SP de reglas de cargue).
 - **Fase 0 (esta):** respaldo de definiciones, este mapa, prueba guardián de inventario y retiro del SP sin uso.
-- **Fase 1:** lecturas (`sp_Obtener*`). **Fase 2:** altas, ediciones y bajas de empresas, usuarios y reportes. **Fase 3:** configuración por empresa. **Fase 4:** `SP_ValidarPlantillaInicial` (verificar si sigue vivo).
+- **Fase 1 (HECHA 2026-12-09):** lecturas (`sp_Obtener*`), verificadas contra la BD comparando el resultado completo del SP y de la consulta nueva (14 casos idénticos). Los SP quedan en la BD hasta la fase 5. **Fase 2:** altas, ediciones y bajas de empresas, usuarios y reportes. **Fase 3:** configuración por empresa. **Fase 4:** `SP_ValidarPlantillaInicial` (verificar si sigue vivo).
 - **Fase 5 (retiro):** por cada SP migrado: renombrar a `zz_<nombre>`, observar unos días en producción y recién entonces `DROP`.
 - Al migrar: conservar **todas** las validaciones y mensajes del SP (ver la columna «Notas» y leer la definición), la transacción donde la había y los errores de negocio con su texto.
 
@@ -36,16 +36,16 @@ Copia de las definiciones **tal como estaban en la BD el 2026-12-09** (extraída
 | `sp_ModeloLineasNegocio` | Se queda (Modelo) | 129 | @IdEmpresa, @IdUsuario, @Masivo, @IdEscenario | — | temporales, 3 validación(es) IF EXISTS |
 | `sp_ModeloPYG` | Se queda (Modelo) | 555 | @IdEmpresa, @IdUsuario, @Masivo, @Externo, @IdEscenario | InformePYGService.cs, EstadoResultadosPYGModels.cs | temporales, cursor, SQL dinámico, OUTPUT, 2 validación(es) IF EXISTS |
 | `sp_ModeloTesoreriaPpto` | Se queda (Modelo) | 497 | @IdEmpresa, @IdUsuario, @Masivo, @Externo, @IdEscenario | InformeTesoreriaPptoService.cs, InformeTesoreriaPptoModels.cs | temporales, cursor, 2 validación(es) IF EXISTS |
-| `sp_ObtenerAlertasHome` | 1 | 100 | @IdsEmpresas | HomeController.cs, AlertasHomeService.cs, Index.cshtml, AlertaHomeModels.cs | temporales |
-| `sp_ObtenerAuditoriaCarguesPorEmpresa` | 1 | 20 | @IdEmpresa | AuditoriaCarguesService.cs | — |
-| `sp_ObtenerCodigosPermisosUsuario` | 1 | 15 | @IdUsuario | PermisosService.cs | — |
-| `sp_ObtenerConfiguracionPorEmpresa` | 1 | 37 | @IdEmpresa | ConfiguracionEmpresaService.cs | — |
-| `sp_ObtenerEmpresas` | 1 | 11 | — | ConfiguracionEmpresaService.cs, EmpresaService.cs, ReportesService.cs | — |
-| `sp_ObtenerMenuUsuario` | 1 | 49 | @IdUsuario, @NivelAdmin | PermisosService.cs | — |
-| `sp_ObtenerModelosEjecucion` | 1 | 18 | — | ModeloService.cs | — |
-| `sp_ObtenerOpcionesMenuUsuarioConEstado` | 1 | 25 | @IdUsuario | PermisosService.cs | — |
-| `sp_ObtenerReportes` | 1 | 22 | — | ReportesService.cs | — |
-| `sp_ObtenerUsuarios` | 1 | 26 | — | UsuarioController.cs | temporales |
+| `sp_ObtenerAlertasHome` | 1 ✔ migrado 2026-12-09 | 100 | @IdsEmpresas | sin llamadores (reglas en `AlertasHomeService` (hoy sin reglas, igual que el SP)) | temporales |
+| `sp_ObtenerAuditoriaCarguesPorEmpresa` | 1 ✔ migrado 2026-12-09 | 20 | @IdEmpresa | sin llamadores (consulta en `Helpers/ConsultasBase.cs`) | — |
+| `sp_ObtenerCodigosPermisosUsuario` | 1 ✔ migrado 2026-12-09 | 15 | @IdUsuario | sin llamadores (consulta en `Helpers/ConsultasBase.cs`) | — |
+| `sp_ObtenerConfiguracionPorEmpresa` | 1 ✔ migrado 2026-12-09 | 37 | @IdEmpresa | sin llamadores (consulta en `Helpers/ConsultasBase.cs`) | — |
+| `sp_ObtenerEmpresas` | 1 ✔ migrado 2026-12-09 | 11 | — | sin llamadores (consulta en `Helpers/ConsultasBase.cs`) | — |
+| `sp_ObtenerMenuUsuario` | 1 ✔ migrado 2026-12-09 | 49 | @IdUsuario, @NivelAdmin | sin llamadores (consulta en `Helpers/ConsultasBase.cs`) | — |
+| `sp_ObtenerModelosEjecucion` | 1 ✔ migrado 2026-12-09 | 18 | — | sin llamadores (consulta en `Helpers/ConsultasBase.cs`) | — |
+| `sp_ObtenerOpcionesMenuUsuarioConEstado` | 1 ✔ migrado 2026-12-09 | 25 | @IdUsuario | sin llamadores (consulta en `Helpers/ConsultasBase.cs`) | — |
+| `sp_ObtenerReportes` | 1 ✔ migrado 2026-12-09 | 22 | — | sin llamadores (consulta en `Helpers/ConsultasBase.cs`) | — |
+| `sp_ObtenerUsuarios` | 1 ✔ migrado 2026-12-09 | 26 | — | sin llamadores (consulta en `Helpers/ConsultasBase.cs`) | temporales |
 | `sp_RegistrarEmpresa` | 2 | 36 | @EmpNombre, @EmpNit, @EmpDireccion, @EmpTelefono, @EmpCorreo, @EmpAbreviatura, @Registrado OUT, @Mensaje OUT | EmpresaService.cs | OUTPUT, 1 validación(es) IF EXISTS |
 | `sp_RegistrarReporte` | 2 | 45 | @IdEmpresa, @Nombre, @AñoInicial, @AñoFinal, @Descripcion, @EnlaceHTML, @Registrado OUT, @Mensaje OUT | ReportesService.cs | OUTPUT, 2 validación(es) IF EXISTS |
 | `SP_RegistrarUsuario` | 2 | 28 | @Usuario, @Clave, @Nombre, @Apellidos, @Correo, @Telefono, @Admin, @IdEmpresa, @Registrado OUT, @Mensaje OUT | AccesoController.cs, UsuarioController.cs | OUTPUT |

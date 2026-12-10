@@ -138,3 +138,10 @@ F2 limpieza sin riesgo → F3 datos → F4 DI → F5 dividir/base informes → F
 - Fase 0: las 38 definiciones respaldadas en `Sql/Procedimientos/*.sql` (extraídas de `sys.sql_modules`, solo lectura) + mapa `Sql/Procedimientos/README.md` (fase, parámetros, quién lo llama, notas) + prueba guardián `Tests/Bufins.Pruebas/InventarioProcedimientosTests.cs` (todo SP usado en código tiene respaldo; cada respaldo define su nombre; el README los lista). Al migrar un SP se actualiza su fila del README; al retirarlo se conserva el `.sql` como histórico.
 - `sp_ValidarCargueStaging_Backup` no lo usa nadie: retiro preparado en `Sql/Procedimientos/Retirar_sp_ValidarCargueStaging_Backup.sql` (manual, no ejecutado).
 - Pruebas de comportamiento (golden master) de cada SP se escriben en su fase, comparando SP vs código nuevo contra una BD de pruebas; nunca contra producción.
+
+## Migración de SP a código — Fase 1 (HECHA 2026-12-09, sin comitear)
+- Los 10 `sp_Obtener*` pasaron a consultas en `Helpers/ConsultasBase.cs` (SELECT idéntico al del SP, mismas columnas y orden) usadas con `Bd.Leer` o con el comando manual donde ya había varios result sets (`ConfiguracionPorEmpresa` es un lote de 9 SELECT). El menú del sidebar son dos consultas (Super Admin / asignadas) elegidas en `PermisosService.ObtenerMenuParaUsuario`.
+- `AlertasHomeService` ya no llama al SP: las reglas son funciones de C# en su lista `Reglas` (hoy vacía, igual que el SP, que no tenía ningún bloque cargado). Para agregar una alerta se escribe la regla en C#.
+- Verificación: se comparó, contra la BD y en solo lectura, el resultado completo de cada SP con el de la consulta nueva (14 casos: Super Admin, usuario normal, admin de empresa, empresa con y sin configuración, auditoría con y sin empresa…): idénticos. La prueba `LosSpMigradosYaNoSeUsanEnElCodigo` impide volver a llamarlos.
+- Los 10 SP siguen en la BD sin llamadores hasta la fase 5 (renombrar a `zz_`, observar, `DROP`).
+- Hallazgo de datos: `dbo.Reportes` tiene 1 fila cuya empresa no existe en `Empresas`; ni el SP ni la consulta nueva la muestran (INNER JOIN).

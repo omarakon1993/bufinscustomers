@@ -30,7 +30,7 @@ namespace bufinscustomers.Services
         public List<ModeloEjecucion> ObtenerModelosActivos()
         {
             var lista = new List<ModeloEjecucion>();
-            Bd.Leer(CadenaConexion, "sp_ObtenerModelosEjecucion", null, reader => lista.Add(MapModelo(reader)), esSp: true);
+            Bd.Leer(CadenaConexion, ConsultasBase.ModelosEjecucionActivos, null, reader => lista.Add(MapModelo(reader)));
             return lista;
         }
 

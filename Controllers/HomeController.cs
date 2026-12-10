@@ -37,8 +37,8 @@ namespace bufinscustomers.Controllers
         }
 
         /// <summary>
-        /// Alertas del Home, generadas por <c>sp_ObtenerAlertasHome</c> (mismo esquema de hallazgos que
-        /// <c>sp_ValidarCargueStaging</c>). Super Admin ve todas las empresas; el resto, su empresa y las de su grupo.
+        /// Alertas del Home, generadas por <c>AlertasHomeService</c> (reglas en C#; mismo esquema de hallazgos que
+        /// los del cargue). Super Admin ve todas las empresas; el resto, su empresa y las de su grupo.
         /// </summary>
         /// <summary>
         /// Cantidad de solicitudes de reinicio de métodos de autenticación pendientes (Sql/030). Solo Super Admin:
