@@ -17,6 +17,8 @@ namespace bufinscustomers.Models
         /// <summary>TipoUnidad = CALCULO: se muestra pero no se edita.</summary>
         public bool EsCalculo { get; set; }
         public DateTime? FechaModificacion { get; set; }
+        /// <summary>Quien hizo el último cambio manual (para el globo de la celda); null si no se registró.</summary>
+        public string UsuarioModificacion { get; set; }
     }
 
     /// <summary>Hallazgo de la validación de un Excel de supuestos (Error bloquea la carga; Advertencia no).</summary>

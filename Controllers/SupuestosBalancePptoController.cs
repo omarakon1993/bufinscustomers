@@ -65,7 +65,8 @@ namespace bufinscustomers.Controllers
                 {
                     id = f.Id, mes = f.Mes, descripcion = f.Descripcion, descripcionBase = f.DescripcionBase,
                     formula = f.Formula, mesBase = f.MesBase, tipoUnidad = f.TipoUnidad, calculo = f.EsCalculo, valor = f.Valor,
-                    modificado = f.FechaModificacion.HasValue ? f.FechaModificacion.Value.ToString("yyyy-MM-dd HH:mm") : null
+                    modificado = f.FechaModificacion.HasValue ? f.FechaModificacion.Value.ToString("yyyy-MM-dd HH:mm") : null,
+                    modificadoPor = string.IsNullOrWhiteSpace(f.UsuarioModificacion) ? null : f.UsuarioModificacion
                 });
                 return Json(new
                 {
@@ -106,7 +107,13 @@ namespace bufinscustomers.Controllers
                     "SupuestosBalancePpto", idEmpresa.ToString(),
                     $"Supuestos del balance del ppto de {NombreEmpresa(idEmpresa)}: {n} valor(es) editado(s) manualmente",
                     null, cambios, idEmpresa: idEmpresa);
-                return Json(new { success = true, actualizadas = n, resumen = ResumenJson(svc.ObtenerResumen(idEmpresa)) });
+                return Json(new
+                {
+                    success = true, actualizadas = n,
+                    modificado = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
+                    modificadoPor = ((usuario.Nombre ?? "") + " " + (usuario.Apellidos ?? "")).Trim(),
+                    resumen = ResumenJson(svc.ObtenerResumen(idEmpresa))
+                });
             }
             catch (Exception ex) { return Json(new { success = false, message = MensajeError(ex) }); }
         }

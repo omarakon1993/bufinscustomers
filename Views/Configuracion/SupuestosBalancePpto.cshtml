@@ -9,7 +9,7 @@
         "KpiCalculo","AtencionOk","AtencionFaltan","AtencionTodosMeses","UltCarga","UltMod","Por","SinRegistro",
         "ThLinea","ThUnidad","DetFormula","DetBase","DetMesBase","MesBaseAnterior","MesBaseMismo","DetUnidad","SoloLectura","VerDetalle",
         "AplicarTitulo","AplicarTexto","AplicarSoloVacios","AplicarTodosOpt","AplicarSinValor","Aplicado","BtnCopiar","BtnCopiarTip",
-        "CambiosN","Guardado","ConfCambioEmpresa","SalirSinGuardar","ValorInvalido","SinFilasTitulo","SinFilasTexto","SinEmpresa","ConsultaPrimero","ConsultaPrimeroDesc","SinResultados",
+        "CambiosN","Guardado","Guardando","Deshacer","Deshecho","RellenarTip","SinVacios","UltCambio","UltCambioFecha","Rellenado","GuardadoAuto","ErrorGuardar","ConfCambioEmpresa","SalirSinGuardar","ValorInvalido","SinFilasTitulo","SinFilasTexto","SinEmpresa","ConsultaPrimero","ConsultaPrimeroDesc","SinResultados",
         "ConfInicializarTitulo","ConfInicializarTexto","Inicializado","ErrorRed","Subiendo","BtnSubir",
         "ThFila","ThColumna","ThSeveridad","ThMensaje","SevError","SevAdv","HallTitulo","TotalLineas",
         "M1","M2","M3","M4","M5","M6","M7","M8","M9","M10","M11","M12"
@@ -23,6 +23,8 @@
 }
 
 <link href="~/Assets/css/bufins-components.css" rel="stylesheet" />
+<link href="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/css/informe-pyg.css")" rel="stylesheet" />
+<link href="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/css/informe-secciones.css")" rel="stylesheet" />
 <link href="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/css/supuestos-balance-ppto.css")" rel="stylesheet" />
 
 @Html.AntiForgeryToken()
@@ -76,8 +78,12 @@
 
     <div id="sbpContenido" style="display:none">
 
+        <!-- Secciones colapsables (estilo de informes, sin barra de filtro) -->
+        <div id="sbpSecBarra" style="display:none"></div>
+
         <!-- Tablero -->
-        <div class="sbp-dash">
+        <div class="pyg2-section sec-bloque-cab" id="sbpSecResCab"><div class="pyg2-section-title"><span class="t">@Resources.Strings.SBP_SecResumen</span><span class="line"></span></div></div>
+        <div class="sbp-dash" id="sbpDash">
             <div class="sbp-card"><div class="sbp-card-b">
                 <h6 class="sbp-card-t"><i class="fas fa-chart-pie"></i>@Resources.Strings.SBP_Completitud</h6>
                 <div class="sbp-prog">
@@ -96,19 +102,33 @@
             </div></div>
         </div>
 
+        <!-- Atajos -->
+        <div class="pyg2-section sec-bloque-cab" id="sbpSecAtCab"><div class="pyg2-section-title"><span class="t">@Resources.Strings.SBP_AtajosTitulo</span><span class="line"></span></div></div>
+        <div class="sbp-atajos" id="sbpAtajos" role="note">
+            <div class="sbp-atajos-g">
+                <div class="sbp-atajo"><span class="sbp-keys"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>@Resources.Strings.SBP_AtajoMover</span></div>
+                <div class="sbp-atajo"><span class="sbp-keys"><kbd>Ctrl</kbd><kbd>Z</kbd></span><span>@Resources.Strings.SBP_AtajoDeshacer</span></div>
+                <div class="sbp-atajo"><span class="sbp-keys"><kbd>Ctrl</kbd><kbd>→</kbd></span><span>@Resources.Strings.SBP_AtajoRellenar</span></div>
+                <div class="sbp-atajo"><span class="sbp-keys"><kbd>Ctrl</kbd><kbd>↓</kbd></span><span>@Resources.Strings.SBP_AtajoSigVacio</span></div>
+            </div>
+        </div>
+
         <!-- Grilla -->
+        <div class="pyg2-section sec-bloque-cab" id="sbpSecGrCab"><div class="pyg2-section-title"><span class="t">@Resources.Strings.SBP_GridTitulo</span><span class="line"></span></div></div>
         <div class="table-container sbp-tc">
             <div class="table-header">
-                <h5><i class="fas fa-table mr-2"></i>@Resources.Strings.SBP_GridTitulo</h5>
                 <div class="sbp-tools">
                     <div class="sbp-savebar" id="sbpSave" role="status">
-                        <span class="sbp-dot"></span>
+                        <span class="sbp-dot"><i class="fas fa-pen" id="sbpSaveIc"></i></span>
                         <span id="sbpSaveTxt"></span>
-                        <button type="button" class="sbp-sv-btn" id="sbpBtnDescartar"><i class="fas fa-undo"></i>@Resources.Strings.SBP_BtnDescartar</button>
-                        <button type="button" class="sbp-sv-btn is-main" id="sbpBtnGuardar"><i class="fas fa-save"></i>@Resources.Strings.SBP_BtnGuardar</button>
+                        <button type="button" class="sbp-sv-btn is-ghost" id="sbpBtnDeshacer"><i class="fas fa-rotate-left"></i>@Resources.Strings.SBP_Deshacer</button>
+                        <button type="button" class="sbp-sv-btn is-main" id="sbpBtnGuardar"><i class="fas fa-rotate-right"></i>@Resources.Strings.SBP_Reintentar</button>
                     </div>
                     <button type="button" class="sbp-toggle" id="sbpSoloPend" aria-pressed="false" title="@Resources.Strings.SBP_SoloPendTip">
                         <i class="fas fa-filter"></i><span>@Resources.Strings.SBP_SoloPendBtn</span><i class="fas fa-times sbp-toggle-x"></i>
+                    </button>
+                    <button type="button" class="sbp-toggle" id="sbpSigVacio" title="@Resources.Strings.SBP_SiguienteVacioTip">
+                        <i class="fas fa-forward-step"></i><span>@Resources.Strings.SBP_SiguienteVacio</span>
                     </button>
                     <div class="sbp-search"><i class="fas fa-search"></i><input type="text" id="sbpBuscar" class="form-control" placeholder="@Resources.Strings.SBP_BuscarPh" /></div>
                     <span class="info-badge" id="sbpBadge">0</span>
@@ -195,6 +215,7 @@
 </div>
 
 @section scripts {
+<script src="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/js/informe-secciones.js")"></script>
 <script>
 (function () {
     'use strict';
@@ -211,7 +232,7 @@
     var ID_USUARIO_EMPRESA = @idEmpresaUsuario;
 
     // lineas: una por descripción; cada línea tiene hasta 12 celdas (una por mes) con el Id real de su fila.
-    var st = { idEmpresa: 0, lineas: [], orig: {}, dirty: {}, invalid: {}, resumen: null };
+    var st = { idEmpresa: 0, lineas: [], orig: {}, dirty: {}, invalid: {}, resumen: null, meta: {}, undo: [] };
 
     function esc(s) { return $('<div/>').text(s == null ? '' : String(s)).html(); }
     function fmt(s) { var a = arguments; return String(s).replace(/\{(\d+)\}/g, function (m, i) { return a[+i + 1] !== undefined ? a[+i + 1] : m; }); }
@@ -253,7 +274,7 @@
     }
 
     function limpiarPantalla() {
-        st.dirty = {}; st.invalid = {}; st.lineas = [];
+        st.dirty = {}; st.invalid = {}; st.lineas = []; st.undo = []; st.meta = {};
         $('#sbpContenido,#sbpAcciones').hide();
         estadoVacio('fa-sliders-h', T.ConsultaPrimero, T.ConsultaPrimeroDesc);
         actualizarGuardado();
@@ -262,7 +283,7 @@
     function consultar() {
         var id = +$('#sbpEmpresa').val() || 0;
         if (!id) return;
-        st.idEmpresa = id; st.dirty = {}; st.invalid = {};
+        st.idEmpresa = id; st.dirty = {}; st.invalid = {}; st.undo = []; st.meta = {}; _falloGuardar = false; clearTimeout(_timerGuardar);
         var $b = $('#sbpBtnConsultar').prop('disabled', true);
         $.get(URL.obtener, { idEmpresa: id }).done(function (r) {
             if (!r.success) { toast('error', r.message || T.ErrorRed); return; }
@@ -286,7 +307,7 @@
     // Una línea por descripción; si la descripción se repite para el mismo mes, abre otra línea.
     function agrupar(filas) {
         var grupos = {}, orden = [];
-        st.orig = {};
+        st.orig = {}; st.meta = {};
         filas.forEach(function (f) {
             var k = norm(f.descripcion) + '|' + norm(f.tipoUnidad), lista = grupos[k] || (grupos[k] = []), l = null;
             for (var i = 0; i < lista.length; i++) if (!lista[i].meses[f.mes]) { l = lista[i]; break; }
@@ -296,6 +317,7 @@
             }
             l.meses[f.mes] = { id: f.id, valor: f.valor };
             st.orig[key(f.id, f.mes)] = f.valor;
+            if (f.modificado) st.meta[key(f.id, f.mes)] = { fecha: f.modificado, por: f.modificadoPor };
         });
         st.lineas = orden;
     }
@@ -339,14 +361,14 @@
                  (l.calculo ? '<i class="fas fa-lock sbp-lock" title="' + esc(T.SoloLectura) + '"></i>' : '') +
                  '<span class="sbp-ln" title="' + esc(l.desc) + '">' + esc(l.desc) + '</span>' +
                  '<span class="sbp-unit' + (l.calculo ? ' is-calc' : '') + '">' + esc(l.unidad || '—') + '</span>' +
-                 '<button type="button" class="sbp-btn-ic sbp-info" title="' + esc(T.VerDetalle) + '"><i class="fas fa-info"></i></button></div></td>';
+                 '<button type="button" tabindex="-1" class="sbp-btn-ic sbp-info" title="' + esc(T.VerDetalle) + '"><i class="fas fa-info"></i></button></div></td>';
             for (var m = 1; m <= 12; m++) {
                 var c = l.meses[m];
                 if (!c) { h += '<td class="sbp-c-mes"></td>'; continue; }
                 if (l.calculo) h += '<td class="sbp-c-mes"><span class="sbp-ro">' + (c.valor == null ? '—' : esc(fmtNum(c.valor))) + '</span></td>';
                 else h += '<td class="sbp-c-mes"><input type="text" inputmode="decimal" class="sbp-in' + (c.valor == null ? ' is-null' : '') + '" data-id="' + c.id + '" data-mes="' + m + '" value="' + esc(fmtNum(c.valor)) + '" /></td>';
             }
-            h += '<td class="sbp-c-act">' + (l.calculo ? '' : '<button type="button" class="sbp-copy" title="' + esc(T.BtnCopiarTip) + '"><i class="fas fa-copy"></i><span>' + esc(T.BtnCopiar) + '</span></button>') + '</td></tr>';
+            h += '<td class="sbp-c-act">' + (l.calculo ? '' : '<button type="button" tabindex="-1" class="sbp-copy" title="' + esc(T.BtnCopiarTip) + '"><i class="fas fa-copy"></i><span>' + esc(T.BtnCopiar) + '</span></button>') + '</td></tr>';
             h += '<tr class="sbp-detail" data-det="' + gi + '" style="display:none"><td colspan="14"><dl>' +
                  '<div><dt>' + esc(T.DetUnidad) + '</dt><dd>' + esc(l.unidad || '—') + '</dd></div>' +
                  '<div><dt>' + esc(T.DetBase) + '</dt><dd>' + esc(l.base || '—') + '</dd></div>' +
@@ -390,27 +412,199 @@
         var vacio = (k in st.dirty) ? st.dirty[k].valor == null : st.orig[k] == null;
         $in.toggleClass('is-dirty', k in st.dirty).toggleClass('is-null', vacio && !st.invalid[k]);
         actualizarGuardado();
+        if (Object.keys(st.dirty).length) programarGuardado();
     }
 
+    // Guardado en línea: cada edición se envía sola (con una pequeña espera para agrupar) y el
+    // indicador muestra pendiente → guardando → guardado; si falla, queda visible con «Reintentar».
+    var _timerGuardar = null, _timerOcultar = null, _guardando = false, _falloGuardar = false;
+
     function actualizarGuardado() {
-        var n = Object.keys(st.dirty).length;
-        $('#sbpSave').toggleClass('is-on', n > 0);
-        $('#sbpSaveTxt').html(fmt(T.CambiosN, '<b>' + n + '</b>'));
+        var n = Object.keys(st.dirty).length, $s = $('#sbpSave');
+        clearTimeout(_timerOcultar);
+        $s.removeClass('is-saving is-saved is-error');
+        $('#sbpBtnGuardar').toggle(_falloGuardar); $('#sbpBtnDeshacer').hide();
+        $('#sbpSaveIc').attr('class', 'fas ' + (_falloGuardar ? 'fa-exclamation' : _guardando ? 'fa-spinner fa-spin' : 'fa-pen'));
+        if (_falloGuardar) { $s.addClass('is-on is-error'); $('#sbpSaveTxt').text(T.ErrorGuardar); }
+        else if (_guardando) { $s.addClass('is-on is-saving'); $('#sbpSaveTxt').text(T.Guardando); }
+        else if (n > 0) { $s.addClass('is-on'); $('#sbpSaveTxt').html(fmt(T.CambiosN, '<b>' + n + '</b>')); }
+        else $s.removeClass('is-on');
+    }
+    function mostrarGuardado() {
+        $('#sbpSave').removeClass('is-saving is-error').addClass('is-on is-saved');
+        $('#sbpSaveTxt').text(T.GuardadoAuto);
+        $('#sbpSaveIc').attr('class', 'fas fa-check');
+        $('#sbpBtnGuardar').hide();
+        var hayUndo = st.undo.length > 0;
+        $('#sbpBtnDeshacer').toggle(hayUndo);
+        clearTimeout(_timerOcultar);
+        _timerOcultar = setTimeout(function () { if (!_guardando && !Object.keys(st.dirty).length) $('#sbpSave').removeClass('is-on is-saved'); }, hayUndo ? 5000 : 2200);
+    }
+    function programarGuardado(espera) {
+        clearTimeout(_timerGuardar);
+        _timerGuardar = setTimeout(guardarAhora, espera == null ? 700 : espera);
+    }
+    function guardarAhora() {
+        clearTimeout(_timerGuardar);
+        if (_guardando) { programarGuardado(300); return; }
+        var cambios = Object.keys(st.dirty).map(function (k) { return st.dirty[k]; });
+        if (!cambios.length || !st.idEmpresa) { actualizarGuardado(); return; }
+        _guardando = true; _falloGuardar = false; actualizarGuardado();
+        $.post(URL.guardar, { idEmpresa: st.idEmpresa, cambiosJson: JSON.stringify(cambios) }).done(function (r) {
+            if (!r.success) { _falloGuardar = true; toast('error', r.message || T.ErrorRed); return; }
+            cambios.forEach(function (c) {
+                var k = key(c.id, c.mes);
+                st.orig[k] = c.valor;
+                st.meta[k] = { fecha: r.modificado, por: r.modificadoPor };
+                // Si la celda se editó otra vez mientras se guardaba, sigue pendiente.
+                if (st.dirty[k] && st.dirty[k].valor === c.valor) {
+                    delete st.dirty[k];
+                    var $c = celda(c.id, c.mes).removeClass('is-dirty is-ok-flash');
+                    if ($c.length) { void $c[0].offsetWidth; $c.addClass('is-ok-flash').one('animationend', function () { $(this).removeClass('is-ok-flash'); }); }
+                }
+            });
+            if (r.resumen) { st.resumen = r.resumen; pintarTablero(); }
+        }).fail(function () { _falloGuardar = true; toast('error', T.ErrorRed); })
+          .always(function () {
+              _guardando = false;
+              if (_falloGuardar) { actualizarGuardado(); return; }
+              if (Object.keys(st.dirty).length) { actualizarGuardado(); programarGuardado(300); }
+              else mostrarGuardado();
+          });
     }
 
     // ── Eventos de la grilla ───────────────────────────────────────────────────
     $(document).on('input', '.sbp-in', function () { registrarEdicion($(this)); });
-    $(document).on('focus', '.sbp-in', function () { var self = this; setTimeout(function () { self.select(); }, 0); });
+    // ── Edición ágil: deshacer, rellenar, siguiente vacío, teclado, globo ──────
+    function celda(id, mes) { return $('#sbpBody .sbp-in[data-id="' + id + '"][data-mes="' + mes + '"]'); }
+    function vig(id, mes) { var v = vigente({ id: id, mes: mes }); return v == null ? null : Number(v); }
+    function valActual($in) { var p = parseNum($in.val()); return p.invalido ? undefined : (p.vacio ? null : p.valor); }
+    function setCelda($in, v) { $in.val(v == null ? '' : fmtNum(v)); registrarEdicion($in); }
+    // Las columnas fijas (línea a la izquierda, acciones a la derecha) y el encabezado tapan celdas: el navegador no las descuenta
+    // al desplazar, así que se calcula el desplazamiento para dejar la celda enfocada en la zona realmente visible.
+    var _sinMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function asegurarVisible(el) {
+        var w = document.querySelector('.sbp-wrap');
+        if (!w || !el) return;
+        var r = el.getBoundingClientRect(), wr = w.getBoundingClientRect();
+        var izq = w.querySelector('thead th.sbp-c-line'), der = w.querySelector('thead th.sbp-c-act'), cab = w.querySelector('thead th');
+        var li = wr.left + (izq ? izq.offsetWidth : 0) + 10, ld = wr.right - (der ? der.offsetWidth : 0) - 10;
+        var ls = wr.top + (cab ? cab.offsetHeight : 0) + 6, lb = wr.bottom - 8, dx = 0, dy = 0;
+        if (r.left < li) dx = r.left - li; else if (r.right > ld) dx = r.right - ld;
+        if (r.top < ls) dy = r.top - ls; else if (r.bottom > lb) dy = r.bottom - lb;
+        if (dx || dy) w.scrollBy({ left: dx, top: dy, behavior: _sinMov ? 'auto' : 'smooth' });
+    }
+    function enfocar($x) { if ($x && $x.length) { $x[0].focus({ preventScroll: true }); asegurarVisible($x[0]); } }
+    function pushUndo(batch) { if (!batch.length) return; st.undo.push(batch); if (st.undo.length > 50) st.undo.shift(); }
+
+    function deshacer() {
+        var b = st.undo.pop();
+        if (!b) return;
+        b.forEach(function (c) { var $c = celda(c.id, c.mes); if ($c.length) setCelda($c, c.prev); });
+        var $f = celda(b[0].id, b[0].mes); if ($f.length) $f.trigger('focus');
+        programarGuardado(150);
+    }
+    $('#sbpBtnDeshacer').on('click', deshacer);
+
+    // Un solo botón flotante que se coloca en la celda enfocada (sin costo por celda).
+    function colocarRelleno($in) {
+        var $td = $in.closest('td'), hayMas = $in.closest('tr').find('.sbp-in').index($in[0]) < $in.closest('tr').find('.sbp-in').length - 1;
+        var $f = $('#sbpFill');
+        if (!hayMas) { $f.remove(); return; }
+        if (!$f.length) $f = $('<button type="button" class="sbp-fill" id="sbpFill" tabindex="-1"><i class="fas fa-angles-right"></i></button>').attr('title', T.RellenarTip);
+        $f.appendTo($td);
+    }
+    function rellenarDerecha($in) {
+        var v = valActual($in);
+        if (v === undefined) { toast('warning', T.ValorInvalido); return; }
+        var mes = +$in.data('mes'), batch = [];
+        $in.closest('tr').find('.sbp-in').each(function () {
+            var $c = $(this), m = +$c.data('mes'), id = +$c.data('id');
+            if (m <= mes) return;
+            var prev = vig(id, m);
+            if (prev === v) return;
+            setCelda($c, v); batch.push({ id: id, mes: m, prev: prev, nuevo: v });
+        });
+        pushUndo(batch);
+        if (batch.length) { programarGuardado(150); toast('success', T.Rellenado); }
+    }
+    function siguienteVacio() {
+        var $v = $('#sbpBody tr.sbp-line .sbp-in.is-null').filter(function () { return this.closest('tr').style.display !== 'none'; });
+        if (!$v.length) { toast('info', T.SinVacios); return; }
+        var act = document.activeElement, sig = null;
+        if (act && $(act).hasClass('sbp-in')) {
+            $v.each(function () { if (this !== act && (act.compareDocumentPosition(this) & 4)) { sig = this; return false; } });
+        }
+        sig = sig || $v[0];
+        sig.focus(); sig.scrollIntoView({ block: 'center', inline: 'center' });
+    }
+    $('#sbpSigVacio').on('click', siguienteVacio);
+    $(document).on('mousedown', '.sbp-fill', function (e) { e.preventDefault(); });
+    $(document).on('click', '.sbp-fill', function () { rellenarDerecha($(this).closest('td').find('.sbp-in')); });
+
+    // Globo con quién/cuándo hizo el último cambio de la celda (aparece al pasar el cursor, sin pedir nada al servidor).
+    var _globoT = null;
+    function ocultarGlobo() { clearTimeout(_globoT); $('#sbpGlobo').removeClass('is-on'); }
+    function mostrarGlobo($in) {
+        var m = st.meta[key(+$in.data('id'), +$in.data('mes'))];
+        if (!m || !m.fecha || $in.hasClass('is-dirty') || $in.is(':focus')) return;
+        var $g = $('#sbpGlobo');
+        if (!$g.length) $g = $('<div id="sbpGlobo" class="sbp-globo" role="tooltip"></div>').appendTo('body');
+        $g.text(m.por ? fmt(T.UltCambio, m.por, fmtFecha(m.fecha)) : fmt(T.UltCambioFecha, fmtFecha(m.fecha)));
+        var r = $in[0].getBoundingClientRect(), abajo = r.top < 70;
+        $g.css({ left: r.left + r.width / 2, top: abajo ? r.bottom + 8 : r.top - 8 }).toggleClass('is-below', abajo).addClass('is-on');
+    }
+    $(document).on('mouseenter', '.sbp-in', function () { var $t = $(this); clearTimeout(_globoT); _globoT = setTimeout(function () { mostrarGlobo($t); }, 450); });
+    $(document).on('mouseleave', '.sbp-in', ocultarGlobo);
+    $(document).on('scroll', '.sbp-wrap', ocultarGlobo);
+
+    $(document).on('focus', '.sbp-in', function () {
+        var self = this, $t = $(this);
+        ocultarGlobo();
+        $t.data('prev', vig(+$t.data('id'), +$t.data('mes')));
+        colocarRelleno($t);
+        asegurarVisible(self);
+        setTimeout(function () { self.select(); }, 0);
+    });
     $(document).on('blur', '.sbp-in', function () {
-        var p = parseNum($(this).val());
-        if (p.valor !== undefined) $(this).val(fmtNum(p.valor));
+        var $t = $(this), p = parseNum($t.val()), prev = $t.data('prev');
+        if (p.valor !== undefined) $t.val(fmtNum(p.valor));
+        var v = valActual($t);
+        if (v !== undefined && prev !== undefined && v !== prev) pushUndo([{ id: +$t.data('id'), mes: +$t.data('mes'), prev: prev, nuevo: v }]);
+        $t.removeData('prev');
+        if (Object.keys(st.dirty).length) programarGuardado(0);   // al salir de la celda se guarda ya
     });
     $(document).on('keydown', '.sbp-in', function (e) {
-        if (e.key !== 'Enter' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-        e.preventDefault();
-        var $tr = $(this).closest('tr'), dir = e.key === 'ArrowUp' ? 'prevAll' : 'nextAll', idx = $(this).closest('td').index();
-        var $t = $tr[dir]('tr.sbp-line:visible:not(.is-calc)').first();
-        if ($t.length) $t.children().eq(idx).find('.sbp-in').focus();
+        var k = e.key, $t = $(this);
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey) {
+            if (k === 'z' || k === 'Z') {
+                e.preventDefault();
+                var v = valActual($t), prev = $t.data('prev');
+                if (prev !== undefined && v !== prev) { setCelda($t, prev); programarGuardado(); return; }   // primero revierte lo que se está escribiendo
+                deshacer(); return;
+            }
+            if (k === 'ArrowRight') { e.preventDefault(); rellenarDerecha($t); return; }
+            if (k === 'ArrowDown') { e.preventDefault(); siguienteVacio(); return; }
+            return;
+        }
+        if (e.altKey) return;
+        if (k === 'Enter' || k === 'ArrowDown' || k === 'ArrowUp') {
+            e.preventDefault();
+            var $tr = $t.closest('tr'), dir = (k === 'ArrowUp' || (k === 'Enter' && e.shiftKey)) ? 'prevAll' : 'nextAll', idx = $t.closest('td').index();
+            var $n = $tr[dir]('tr.sbp-line:visible:not(.is-calc)').first();
+            if ($n.length) enfocar($n.children().eq(idx).find('.sbp-in'));
+        } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+            var el = this, s = el.selectionStart, en = el.selectionEnd, len = el.value.length, todo = s === 0 && en === len, izq = k === 'ArrowLeft';
+            if (!(todo || (izq ? (s === 0 && en === 0) : (s === len && en === len)))) return;   // en medio del texto el cursor se mueve normal
+            var $ins = $t.closest('tr').find('.sbp-in'), $m = $ins.eq($ins.index(el) + (izq ? -1 : 1));
+            if ($m.length) { e.preventDefault(); enfocar($m); }
+        }
+    });
+    // Ctrl+Z también cuando el foco no está en una celda (ni en otro campo ni en un modal)
+    $(document).on('keydown', function (e) {
+        if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || (e.key !== 'z' && e.key !== 'Z')) return;
+        if ($(e.target).is('input,textarea,select,[contenteditable]') || $('.modal.show').length || !$('#sbpContenido').is(':visible')) return;
+        e.preventDefault(); deshacer();
     });
     $(document).on('click', '.sbp-info', function () {
         var gi = $(this).closest('tr').data('gi'); $(this).toggleClass('is-on');
@@ -449,27 +643,21 @@
         var p = parseNum($('#sbpCopiarValor').val());
         if (p.invalido) { $('#sbpCopiarErr').show(); return; }   // vacío es válido: deja los meses en NULL
         var soloVacios = $('input[name=sbpCopiarModo]:checked').val() === 'vacios';
+        var batch = [];
         $('#sbpBody tr[data-gi="' + _copiarGi + '"] .sbp-in').each(function () {
             if (soloVacios && !parseNum($(this).val()).vacio) return;
-            $(this).val(p.vacio ? '' : fmtNum(p.valor)); registrarEdicion($(this));
+            var $c = $(this), id = +$c.data('id'), mes = +$c.data('mes'), prev = vig(id, mes), nuevo = p.vacio ? null : p.valor;
+            setCelda($c, nuevo);
+            if (nuevo !== prev) batch.push({ id: id, mes: mes, prev: prev, nuevo: nuevo });
         });
+        pushUndo(batch);
         $('#sbpModalCopiar').modal('hide');
         toast('success', T.Aplicado);
     });
 
     // ── Guardar / descartar ────────────────────────────────────────────────────
-    $('#sbpBtnGuardar').on('click', function () {
-        if (Object.keys(st.invalid).length) { toast('warning', T.ValorInvalido); return; }
-        var cambios = Object.keys(st.dirty).map(function (k) { return st.dirty[k]; });
-        if (!cambios.length) return;
-        var $b = $(this).prop('disabled', true);
-        $.post(URL.guardar, { idEmpresa: st.idEmpresa, cambiosJson: JSON.stringify(cambios) }).done(function (r) {
-            if (!r.success) { toast('error', r.message || T.ErrorRed); return; }
-            toast('success', fmt(T.Guardado, r.actualizadas));
-            consultar();
-        }).fail(function () { toast('error', T.ErrorRed); }).always(function () { $b.prop('disabled', false); });
-    });
-    $('#sbpBtnDescartar').on('click', consultar);
+    // El botón solo aparece si falló el guardado automático («Reintentar»).
+    $('#sbpBtnGuardar').on('click', guardarAhora);
 
     // ── Empresa / consultar ────────────────────────────────────────────────────
     var _empresaPrevia = '';
@@ -543,6 +731,15 @@
     // ── Inicio ─────────────────────────────────────────────────────────────────
     window.addEventListener('beforeunload', function (e) { if (Object.keys(st.dirty).length) { e.preventDefault(); e.returnValue = T.SalirSinGuardar; } });
     $(function () {
+        // Secciones plegables con el estilo de los informes; la barra de chips va oculta (solo se usa el clic en el título).
+        InformeSecciones.montar({
+            barra: '#sbpSecBarra', clave: 'sbp', textos: {},
+            secciones: [
+                { id: 'resumen', cab: '#sbpSecResCab .pyg2-section-title', cuerpo: ['#sbpDash'] },
+                { id: 'atajos',  cab: '#sbpSecAtCab .pyg2-section-title',  cuerpo: ['#sbpAtajos'] },
+                { id: 'grilla',  cab: '#sbpSecGrCab .pyg2-section-title',  cuerpo: ['.sbp-tc'] }
+            ]
+        });
         if ($.fn.select2) $('#sbpEmpresa').select2({ width: '100%' });
         var q = new URLSearchParams(location.search).get('idEmpresa');
         var $o = $('#sbpEmpresa option');

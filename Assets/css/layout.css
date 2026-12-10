@@ -16,7 +16,20 @@ ul.navbar-nav.ml-auto{gap:.7rem}
 .lang-float-pill.lang-float-visible{opacity:1;pointer-events:auto;transform:translateY(0)}
 .lang-float-pill.lang-float-visible:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.4),0 0 0 1px rgba(1,225,215,.3)}
 .lang-float-pill .lang-switcher-icon{color:rgba(1,225,215,.5)}
-.lang-float-pill .lang-switcher{background:transparent;border:none;padding:0}
+.lang-float-pill .lang-switcher{background:transparent;border:none;padding:0;gap:1px}
+/* Versión compacta: ES | EN + ojito */
+.lang-float-pill{bottom:14px;right:14px;gap:2px;padding:3px 3px 3px 4px}
+/* Tooltip de «cambiar idioma» (ambos idiomas, desde el recurso Layout_LangTooltip) */
+.lang-float-pill .lang-switcher{position:relative}
+.lang-float-pill .lang-switcher::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 12px);padding:5px 10px;border-radius:8px;background:rgba(22,9,51,.96);color:#fff;font-size:.7rem;font-weight:600;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+.lang-float-pill .lang-switcher:hover::after,.lang-float-pill .lang-switcher:focus-within::after{opacity:1;transform:none}
+.lang-float-pill .lang-btn{padding:4px 8px;font-size:.68rem;font-weight:700;letter-spacing:.04em}
+.lang-float-eye{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:rgba(255,255,255,.5);font-size:.68rem;cursor:pointer;padding:0;transition:color .2s,background .2s}
+.lang-float-eye:hover,.lang-float-eye:focus{color:#fff;background:rgba(255,255,255,.12);outline:none}
+/* Modo discreto: solo el ojito, casi transparente; al pasar el cursor se recupera */
+.lang-float-pill.lang-float-ghost .lang-switcher{display:none}
+.lang-float-pill.lang-float-ghost.lang-float-visible{opacity:.3;box-shadow:none}
+.lang-float-pill.lang-float-ghost.lang-float-visible:hover,.lang-float-pill.lang-float-ghost.lang-float-visible:focus-within{opacity:1;transform:none}
 @media(max-width:991px){.lang-float-pill{bottom:16px;right:16px}}
 .scroll-to-top{bottom:76px!important}
 /* ── User Profile Dropdown ─────────────────────────────────────────── */

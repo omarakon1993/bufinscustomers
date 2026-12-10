@@ -48,10 +48,17 @@ namespace bufinscustomers.Services
         {
             var lista = new List<SupuestoBalancePpto>();
             using (var cn = new SqlConnection(CadenaConexion))
-            using (var cmd = new SqlCommand("SELECT * FROM dbo.Rel_BalancePpto WHERE IdEmpresa = @e ORDER BY Id, Mes", cn))
             {
-                cmd.Parameters.AddWithValue("@e", idEmpresa);
                 cn.Open();
+                // Con auditoría (columnas del script 038+) se trae también quién hizo el último cambio.
+                string sql = TieneAuditoria(cn)
+                    ? @"SELECT r.*, LTRIM(RTRIM(ISNULL(u.Nombre,'') + ' ' + ISNULL(u.Apellidos,''))) AS UsuarioModNombre
+                        FROM dbo.Rel_BalancePpto r LEFT JOIN dbo.Usuarios u ON u.Id = r.IdUsuarioModificacion
+                        WHERE r.IdEmpresa = @e ORDER BY r.Id, r.Mes"
+                    : "SELECT * FROM dbo.Rel_BalancePpto WHERE IdEmpresa = @e ORDER BY Id, Mes";
+                using (var cmd = new SqlCommand(sql, cn))
+                {
+                cmd.Parameters.AddWithValue("@e", idEmpresa);
                 using (var r = cmd.ExecuteReader())
                 {
                     var campos = new HashSet<string>(Enumerable.Range(0, r.FieldCount).Select(r.GetName), StringComparer.OrdinalIgnoreCase);
@@ -68,11 +75,13 @@ namespace bufinscustomers.Services
                             MesBase = campos.Contains("MesBase") && r["MesBase"] != DBNull.Value ? (int?)Convert.ToInt32(r["MesBase"]) : null,
                             Valor = campos.Contains("Valor") && r["Valor"] != DBNull.Value ? (decimal?)Convert.ToDecimal(r["Valor"]) : null,
                             FechaModificacion = campos.Contains("FechaModificacion") && r["FechaModificacion"] != DBNull.Value
-                                ? (DateTime?)Convert.ToDateTime(r["FechaModificacion"]) : null
+                                ? (DateTime?)Convert.ToDateTime(r["FechaModificacion"]) : null,
+                            UsuarioModificacion = Texto(r, campos, "UsuarioModNombre")
                         };
                         s.EsCalculo = string.Equals((s.TipoUnidad ?? "").Trim(), "CALCULO", StringComparison.OrdinalIgnoreCase);
                         lista.Add(s);
                     }
+                }
                 }
             }
             return lista;

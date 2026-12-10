@@ -1248,18 +1248,35 @@
     </script>
 
     <div class="lang-float-pill">
-        <i class="fas fa-globe lang-switcher-icon"></i>
-        <div class="lang-switcher">
-            <a href="@Url.Action("SetLanguage", "Acceso", new { lang = "es-CO", returnUrl = Context.Request.Url.PathAndQuery })" class="lang-btn @_esActiveClass">Español</a>
-            <span class="lang-sep"></span>
-            <a href="@Url.Action("SetLanguage", "Acceso", new { lang = "en-US", returnUrl = Context.Request.Url.PathAndQuery })" class="lang-btn @_enActiveClass">English</a>
+        <div class="lang-switcher" data-tip="@Resources.Strings.Layout_LangTooltip" role="group" aria-label="@Resources.Strings.Layout_LangTooltip">
+            <a href="@Url.Action("SetLanguage", "Acceso", new { lang = "es-CO", returnUrl = Context.Request.Url.PathAndQuery })" class="lang-btn @_esActiveClass" title="Español" aria-label="Español">ES</a>
+            <a href="@Url.Action("SetLanguage", "Acceso", new { lang = "en-US", returnUrl = Context.Request.Url.PathAndQuery })" class="lang-btn @_enActiveClass" title="English" aria-label="English">EN</a>
         </div>
+        <button type="button" class="lang-float-eye" id="langFloatEye"
+                data-t-hide="@Resources.Strings.Layout_LangOcultar" data-t-show="@Resources.Strings.Layout_LangMostrar"
+                title="@Resources.Strings.Layout_LangOcultar" aria-label="@Resources.Strings.Layout_LangOcultar" aria-pressed="false">
+            <i class="fas fa-eye"></i>
+        </button>
     </div>
     <script>
     (function () {
         var pill = document.querySelector('.lang-float-pill');
         var ref  = document.querySelector('.lang-pill-nav');
         if (!pill || !ref) return;
+        // Ojito: deja la cápsula casi transparente y reducida (sigue visible); se recuerda en este navegador.
+        var eye = document.getElementById('langFloatEye'), KEY = 'bufins.langPillGhost';
+        function aplicarGhost(on) {
+            pill.classList.toggle('lang-float-ghost', on);
+            var t = eye.getAttribute(on ? 'data-t-show' : 'data-t-hide');
+            eye.title = t; eye.setAttribute('aria-label', t); eye.setAttribute('aria-pressed', on ? 'true' : 'false');
+            eye.firstElementChild.className = on ? 'fas fa-eye-slash' : 'fas fa-eye';
+        }
+        try { aplicarGhost(localStorage.getItem(KEY) === '1'); } catch (e) { }
+        eye.addEventListener('click', function () {
+            var on = !pill.classList.contains('lang-float-ghost');
+            aplicarGhost(on);
+            try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { }
+        });
         new IntersectionObserver(function (entries) {
             pill.classList.toggle('lang-float-visible', !entries[0].isIntersecting);
         }, { threshold: 0.5 }).observe(ref);
