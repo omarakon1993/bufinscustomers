@@ -1,3 +1,4 @@
+using bufinscustomers.Helpers;
 using bufinscustomers.Models;
 using System;
 
@@ -59,6 +60,60 @@ namespace bufinscustomers.Services
             }
 
             return usuario;
+        }
+
+        /// <summary>Alta de usuario (antes SP_RegistrarUsuario): correo o usuario únicos. Devuelve el Id nuevo (0 si no se registró).</summary>
+        public bool Registrar(Usuarios u, out string mensaje, out int usuarioId)
+        {
+            string msg = "";
+            int id = 0;
+            bool ok = Bd.EnTransaccion(CadenaConexion, tx =>
+            {
+                string correo = (u.Correo ?? "").Trim();
+                if (tx.Escalar<int>(ComandosBase.UsuarioExiste, new { Correo = correo, u.Usuario }) > 0)
+                {
+                    msg = "Usuario o correo ya existente";
+                    return false;
+                }
+                tx.Ejecutar(ComandosBase.UsuarioInsertar, new
+                {
+                    u.Usuario, u.Clave, u.Nombre, u.Apellidos, Correo = correo, u.Telefono, u.Admin, u.IdEmpresa
+                });
+                id = tx.Escalar<int>(ComandosBase.UsuarioIdPorNombre, new { u.Usuario });
+                msg = "Usuario registrado";
+                return true;
+            });
+            mensaje = msg;
+            usuarioId = id;
+            return ok;
+        }
+
+        /// <summary>Edición de datos del usuario (antes SP_EditarUsuario).</summary>
+        public void Editar(Usuarios u)
+        {
+            Bd.Ejecutar(CadenaConexion, ComandosBase.UsuarioEditar, new
+            {
+                u.Id, u.Nombre, u.Apellidos, u.Correo, u.Telefono, u.Admin, u.IdEmpresa, u.Usuario
+            });
+        }
+
+        /// <summary>Elimina el usuario si existe (antes sp_EliminarUsuario). Devuelve true si se borró una fila.</summary>
+        public bool Eliminar(int id)
+        {
+            return Bd.Ejecutar(CadenaConexion, ComandosBase.UsuarioEliminar, new { Id = id }) > 0;
+        }
+
+        /// <summary>Guarda la clave ya hasheada (antes sp_CambiarClaveUsuario).</summary>
+        public void CambiarClave(int idUsuario, string claveHasheada)
+        {
+            Bd.Ejecutar(CadenaConexion, ComandosBase.UsuarioCambiarClave, new { IdUsuario = idUsuario, NuevaClave = claveHasheada });
+        }
+
+        /// <summary>Crea o reemplaza la foto de perfil (antes sp_GuardarImagenUsuario).</summary>
+        public void GuardarImagen(int usuarioId, string nombreImagen, string tipoImagen, string imagenBase64)
+        {
+            Bd.Ejecutar(CadenaConexion, ComandosBase.UsuarioGuardarImagen,
+                new { UsuarioId = usuarioId, NombreImagen = nombreImagen, TipoImagen = tipoImagen, ImagenBase64 = imagenBase64 });
         }
     }
 }

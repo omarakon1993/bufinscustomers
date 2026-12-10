@@ -162,22 +162,35 @@ namespace bufinscustomers.Services
             mensaje = "";
             advertencia = null;
 
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
+            // Antes sp_RegistrarEmpresa: NIT único y alta en una sola transacción.
+            try
             {
-                SqlCommand cmd = new SqlCommand("sp_RegistrarEmpresa", cn);
-                cmd.Parameters.AddWithValue("@EmpNombre", empresa.Nombre);
-                cmd.Parameters.AddWithValue("@EmpNit", empresa.Nit);
-                cmd.Parameters.AddWithValue("@EmpDireccion", empresa.Direccion);
-                cmd.Parameters.AddWithValue("@EmpTelefono", string.IsNullOrWhiteSpace(empresa.Telefono) ? (object)DBNull.Value : empresa.Telefono);
-                cmd.Parameters.AddWithValue("@EmpCorreo", string.IsNullOrWhiteSpace(empresa.Correo) ? (object)DBNull.Value : empresa.Correo);
-                cmd.Parameters.AddWithValue("@EmpAbreviatura", string.IsNullOrWhiteSpace(empresa.Abreviatura) ? (object)DBNull.Value : empresa.Abreviatura);
-                cmd.Parameters.Add("@Registrado", SqlDbType.Bit).Direction = ParameterDirection.Output;
-                cmd.Parameters.Add("@Mensaje", SqlDbType.VarChar, 100).Direction = ParameterDirection.Output;
-                cmd.CommandType = CommandType.StoredProcedure;
-                cn.Open();
-                cmd.ExecuteNonQuery();
-                registrado = Convert.ToBoolean(cmd.Parameters["@Registrado"].Value);
-                mensaje = cmd.Parameters["@Mensaje"].Value.ToString();
+                string msg = "";
+                registrado = Bd.EnTransaccion(CadenaConexion, tx =>
+                {
+                    if (tx.Escalar<int>(ComandosBase.EmpresaNitExiste, new { EmpNit = empresa.Nit }) > 0)
+                    {
+                        msg = "El NIT ya existe en el sistema.";
+                        return false;
+                    }
+                    tx.Ejecutar(ComandosBase.EmpresaInsertar, new
+                    {
+                        EmpNombre = empresa.Nombre,
+                        EmpNit = empresa.Nit,
+                        EmpDireccion = empresa.Direccion,
+                        EmpTelefono = string.IsNullOrWhiteSpace(empresa.Telefono) ? null : empresa.Telefono,
+                        EmpCorreo = string.IsNullOrWhiteSpace(empresa.Correo) ? null : empresa.Correo,
+                        EmpAbreviatura = string.IsNullOrWhiteSpace(empresa.Abreviatura) ? null : empresa.Abreviatura
+                    });
+                    msg = "Empresa registrada correctamente.";
+                    return true;
+                });
+                mensaje = msg;
+            }
+            catch (Exception ex)
+            {
+                registrado = false;
+                mensaje = MensajeErrorHelper.Crear(ex, "EmpresaService.CrearEmpresa");
             }
 
             if (registrado)
@@ -202,23 +215,41 @@ namespace bufinscustomers.Services
             mensaje = "";
             advertencia = null;
 
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
+            // Antes sp_EditarEmpresa: existencia, NIT no repetido en otra empresa y actualización en una transacción.
+            try
             {
-                SqlCommand cmd = new SqlCommand("sp_EditarEmpresa", cn);
-                cmd.Parameters.AddWithValue("@EmpId", empresa.Id);
-                cmd.Parameters.AddWithValue("@EmpNombre", empresa.Nombre);
-                cmd.Parameters.AddWithValue("@EmpNit", empresa.Nit);
-                cmd.Parameters.AddWithValue("@EmpDireccion", empresa.Direccion);
-                cmd.Parameters.AddWithValue("@EmpTelefono", string.IsNullOrWhiteSpace(empresa.Telefono) ? (object)DBNull.Value : empresa.Telefono);
-                cmd.Parameters.AddWithValue("@EmpCorreo", string.IsNullOrWhiteSpace(empresa.Correo) ? (object)DBNull.Value : empresa.Correo);
-                cmd.Parameters.AddWithValue("@EmpAbreviatura", string.IsNullOrWhiteSpace(empresa.Abreviatura) ? (object)DBNull.Value : empresa.Abreviatura);
-                cmd.Parameters.Add("@Actualizado", SqlDbType.Bit).Direction = ParameterDirection.Output;
-                cmd.Parameters.Add("@Mensaje", SqlDbType.NVarChar, 200).Direction = ParameterDirection.Output;
-                cmd.CommandType = CommandType.StoredProcedure;
-                cn.Open();
-                cmd.ExecuteNonQuery();
-                actualizado = Convert.ToBoolean(cmd.Parameters["@Actualizado"].Value);
-                mensaje = cmd.Parameters["@Mensaje"].Value.ToString();
+                string msg = "";
+                actualizado = Bd.EnTransaccion(CadenaConexion, tx =>
+                {
+                    if (tx.Escalar<int>(ComandosBase.EmpresaExiste, new { EmpId = empresa.Id }) == 0)
+                    {
+                        msg = "La empresa no existe.";
+                        return false;
+                    }
+                    if (tx.Escalar<int>(ComandosBase.EmpresaNitEnOtra, new { EmpNit = empresa.Nit, EmpId = empresa.Id }) > 0)
+                    {
+                        msg = "El NIT ya está registrado en otra empresa.";
+                        return false;
+                    }
+                    tx.Ejecutar(ComandosBase.EmpresaActualizar, new
+                    {
+                        EmpId = empresa.Id,
+                        EmpNombre = empresa.Nombre,
+                        EmpNit = empresa.Nit,
+                        EmpDireccion = empresa.Direccion,
+                        EmpTelefono = string.IsNullOrWhiteSpace(empresa.Telefono) ? null : empresa.Telefono,
+                        EmpCorreo = string.IsNullOrWhiteSpace(empresa.Correo) ? null : empresa.Correo,
+                        EmpAbreviatura = string.IsNullOrWhiteSpace(empresa.Abreviatura) ? null : empresa.Abreviatura
+                    });
+                    msg = "Empresa actualizada correctamente.";
+                    return true;
+                });
+                mensaje = msg;
+            }
+            catch (Exception ex)
+            {
+                actualizado = false;
+                mensaje = MensajeErrorHelper.Crear(ex, "EmpresaService.EditarEmpresa");
             }
 
             // Se guarda también vacío (borrar la web). Solo avisa si la columna no existe y había algo que guardar.
@@ -231,17 +262,12 @@ namespace bufinscustomers.Services
         // Eliminar empresa
         public bool EliminarEmpresa(int idEmpresa)
         {
-            bool eliminado = false;
-
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
-            {
-                SqlCommand cmd = new SqlCommand("sp_EliminarEmpresa", cn);
-                cmd.Parameters.AddWithValue("@EmpId", idEmpresa);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cn.Open();
-                int filas = cmd.ExecuteNonQuery();
-                eliminado = filas > 0;
-            }
+            // Antes sp_EliminarEmpresa (sin transacción): ahora empresa + reportes + auditoría de cargues van juntos o ninguno.
+            int filas = Bd.EnTransaccion(CadenaConexion, tx =>
+                tx.Ejecutar(ComandosBase.EmpresaEliminar, new { EmpId = idEmpresa })
+                + tx.Ejecutar(ComandosBase.EmpresaEliminarReportes, new { EmpId = idEmpresa })
+                + tx.Ejecutar(ComandosBase.EmpresaEliminarAuditoriaCargues, new { EmpId = idEmpresa }));
+            bool eliminado = filas > 0;
 
             return eliminado;
         }

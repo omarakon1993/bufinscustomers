@@ -42,63 +42,8 @@ namespace bufinscustomers.Controllers
             return View();
         }
 
-        public ActionResult Registrar()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Registrar(Usuarios oUsuario)
-        {
-            bool registrado;
-            string mensaje;
-
-            // ⚡ Elimina espacios de correo y clave
-            oUsuario.Correo = oUsuario.Correo.Trim();
-            oUsuario.Clave = oUsuario.Clave.Trim();
-            oUsuario.ConfirmarClave = oUsuario.ConfirmarClave.Trim();
-
-            if (oUsuario.Clave != oUsuario.ConfirmarClave)
-            {
-                ViewData["Mensaje"] = R("Login_ErrorClavesNoCoinciden");
-                return View();
-            }
-
-            // A13: política de contraseñas centralizada (longitud, complejidad, claves comunes,
-            // y comprobación contra filtraciones conocidas — Have I Been Pwned).
-            if (!Helpers.PoliticaContrasena.Validar(oUsuario.Clave, null, out string errClave))
-            {
-                ViewData["Mensaje"] = R(errClave);
-                return View();
-            }
-
-            oUsuario.Clave = HashearContrasena(oUsuario.Clave);
-
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
-            {
-                SqlCommand cmd = new SqlCommand("sp_RegistrarUsuario", cn);
-                cmd.Parameters.AddWithValue("Correo", oUsuario.Correo);
-                cmd.Parameters.AddWithValue("Clave", oUsuario.Clave);
-                cmd.Parameters.Add("Registrado", SqlDbType.Bit).Direction = ParameterDirection.Output;
-                cmd.Parameters.Add("Mensaje", SqlDbType.VarChar, 100).Direction = ParameterDirection.Output;
-                cmd.CommandType = CommandType.StoredProcedure;
-                cn.Open();
-                cmd.ExecuteNonQuery();
-                registrado = Convert.ToBoolean(cmd.Parameters["Registrado"].Value);
-                mensaje = cmd.Parameters["Mensaje"].Value.ToString();
-            }
-
-            ViewData["Mensaje"] = mensaje;
-            if (registrado)
-            {
-                return RedirectToAction("Login", "Acceso");
-            }
-            else
-            {
-                return View();
-            }
-        }
+        // El registro público (Acceso/Registrar) se retiró: no tenía vista ni enlaces y llamaba a un SP con parámetros que no coinciden.
+        // Los usuarios se crean desde Usuario/Registrar (gestor de usuarios).
 
         [HttpPost]
         [ValidateAntiForgeryToken]

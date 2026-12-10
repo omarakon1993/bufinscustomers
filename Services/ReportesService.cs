@@ -37,22 +37,37 @@ namespace bufinscustomers.Services
             bool registrado = false;
             mensaje = "";
 
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
+            // Antes sp_RegistrarReporte: la empresa existe y el nombre no se repite en ella.
+            try
             {
-                SqlCommand cmd = new SqlCommand("sp_RegistrarReporte", cn);
-                cmd.Parameters.AddWithValue("@IdEmpresa", reporte.IdEmpresa);
-                cmd.Parameters.AddWithValue("@Nombre", reporte.Nombre);
-                cmd.Parameters.AddWithValue("@AñoInicial", reporte.AnioInicial ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@AñoFinal", reporte.AnioFinal ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@Descripcion", reporte.Descripcion ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@EnlaceHTML", reporte.EnlaceHTML);
-                cmd.Parameters.Add("@Registrado", SqlDbType.Bit).Direction = ParameterDirection.Output;
-                cmd.Parameters.Add("@Mensaje", SqlDbType.VarChar, 100).Direction = ParameterDirection.Output;
-                cmd.CommandType = CommandType.StoredProcedure;
-                cn.Open();
-                cmd.ExecuteNonQuery();
-                registrado = Convert.ToBoolean(cmd.Parameters["@Registrado"].Value);
-                mensaje = cmd.Parameters["@Mensaje"].Value.ToString();
+                string msg = "";
+                registrado = Bd.EnTransaccion(CadenaConexion, tx =>
+                {
+                    if (tx.Escalar<int>(ComandosBase.ReporteEmpresaExiste, new { reporte.IdEmpresa }) == 0)
+                    {
+                        msg = "La empresa especificada no existe.";
+                        return false;
+                    }
+                    if (tx.Escalar<int>(ComandosBase.ReporteNombreExiste, new { reporte.IdEmpresa, reporte.Nombre }) > 0)
+                    {
+                        msg = "Ya existe un reporte con ese nombre para esta empresa.";
+                        return false;
+                    }
+                    tx.Ejecutar(ComandosBase.ReporteInsertar, new
+                    {
+                        reporte.IdEmpresa, reporte.Nombre,
+                        AnioInicial = reporte.AnioInicial, AnioFinal = reporte.AnioFinal,
+                        reporte.Descripcion, reporte.EnlaceHTML
+                    });
+                    msg = "Reporte registrado correctamente.";
+                    return true;
+                });
+                mensaje = msg;
+            }
+            catch (Exception ex)
+            {
+                registrado = false;
+                mensaje = "Error al registrar el reporte: " + MensajeErrorHelper.Crear(ex, "ReportesService.CrearReporte");
             }
 
             return registrado;
@@ -61,23 +76,22 @@ namespace bufinscustomers.Services
         // Editar reporte
         public bool EditarReporte(Reportes reporte)
         {
-            bool actualizado = false;
-
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
+            // Antes sp_EditarReporte: las reglas lanzaban error (el texto llega tal cual al llamador).
+            bool actualizado = Bd.EnTransaccion(CadenaConexion, tx =>
             {
-                SqlCommand cmd = new SqlCommand("sp_EditarReporte", cn);
-                cmd.Parameters.AddWithValue("@Id", reporte.Id);
-                cmd.Parameters.AddWithValue("@IdEmpresa", reporte.IdEmpresa);
-                cmd.Parameters.AddWithValue("@Nombre", reporte.Nombre);
-                cmd.Parameters.AddWithValue("@AñoInicial", reporte.AnioInicial ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@AñoFinal", reporte.AnioFinal ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@Descripcion", reporte.Descripcion ?? (object)DBNull.Value);
-                cmd.Parameters.AddWithValue("@EnlaceHTML", reporte.EnlaceHTML);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cn.Open();
-                int filas = cmd.ExecuteNonQuery();
-                actualizado = filas > 0;
-            }
+                if (tx.Escalar<int>(ComandosBase.ReporteExiste, new { reporte.Id }) == 0)
+                    throw new InvalidOperationException("El reporte especificado no existe.");
+                if (tx.Escalar<int>(ComandosBase.ReporteEmpresaExiste, new { reporte.IdEmpresa }) == 0)
+                    throw new InvalidOperationException("La empresa especificada no existe.");
+                if (tx.Escalar<int>(ComandosBase.ReporteNombreEnOtro, new { reporte.IdEmpresa, reporte.Nombre, reporte.Id }) > 0)
+                    throw new InvalidOperationException("Ya existe otro reporte con ese nombre para esta empresa.");
+                return tx.Ejecutar(ComandosBase.ReporteActualizar, new
+                {
+                    reporte.Id, reporte.IdEmpresa, reporte.Nombre,
+                    AnioInicial = reporte.AnioInicial, AnioFinal = reporte.AnioFinal,
+                    reporte.Descripcion, reporte.EnlaceHTML
+                }) > 0;
+            });
 
             return actualizado;
         }
@@ -85,17 +99,13 @@ namespace bufinscustomers.Services
         // Eliminar reporte
         public bool EliminarReporte(int idReporte)
         {
-            bool eliminado = false;
-
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
+            // Antes sp_EliminarReporte.
+            bool eliminado = Bd.EnTransaccion(CadenaConexion, tx =>
             {
-                SqlCommand cmd = new SqlCommand("sp_EliminarReporte", cn);
-                cmd.Parameters.AddWithValue("@Id", idReporte);
-                cmd.CommandType = CommandType.StoredProcedure;
-                cn.Open();
-                int filas = cmd.ExecuteNonQuery();
-                eliminado = filas > 0;
-            }
+                if (tx.Escalar<int>(ComandosBase.ReporteExiste, new { Id = idReporte }) == 0)
+                    throw new InvalidOperationException("El reporte especificado no existe.");
+                return tx.Ejecutar(ComandosBase.ReporteEliminar, new { Id = idReporte }) > 0;
+            });
 
             return eliminado;
         }

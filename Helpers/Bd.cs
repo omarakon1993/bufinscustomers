@@ -89,6 +89,59 @@ namespace bufinscustomers.Helpers
         /// <summary>Versión sin parámetros de <see cref="Leer(string, string, object, Action{SqlDataReader}, bool, int?)"/>.</summary>
         public static void Leer(string cadena, string texto, Action<SqlDataReader> porFila) => Leer(cadena, texto, null, porFila);
 
+        /// <summary>
+        /// Ejecuta <paramref name="trabajo"/> dentro de UNA transacción (una conexión): si termina bien hace Commit; si lanza, Rollback y relanza.
+        /// Dentro se usan <see cref="Tx.Ejecutar"/> y <see cref="Tx.Escalar{T}"/> con parámetros como objeto anónimo.
+        /// </summary>
+        public static T EnTransaccion<T>(string cadena, Func<Tx, T> trabajo, IsolationLevel nivel = IsolationLevel.ReadCommitted)
+        {
+            using (var cn = new SqlConnection(cadena))
+            {
+                cn.Open();
+                using (var tx = cn.BeginTransaction(nivel))
+                {
+                    try
+                    {
+                        var resultado = trabajo(new Tx(cn, tx));
+                        tx.Commit();
+                        return resultado;
+                    }
+                    catch
+                    {
+                        TransaccionHelper.RollbackSeguro(tx);
+                        throw;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Comandos que comparten la transacción abierta por <see cref="EnTransaccion{T}"/>.</summary>
+        public sealed class Tx
+        {
+            private readonly SqlConnection _cn;
+            private readonly SqlTransaction _tx;
+            internal Tx(SqlConnection cn, SqlTransaction tx) { _cn = cn; _tx = tx; }
+
+            private SqlCommand Comando(string texto, object? parametros)
+            {
+                var cmd = new SqlCommand(texto, _cn, _tx);
+                foreach (var p in Parametros(parametros)) cmd.Parameters.Add(p);
+                return cmd;
+            }
+
+            /// <summary>INSERT/UPDATE/DELETE: devuelve las filas afectadas.</summary>
+            public int Ejecutar(string texto, object? parametros = null)
+            {
+                using (var cmd = Comando(texto, parametros)) return cmd.ExecuteNonQuery();
+            }
+
+            /// <summary>Primera columna de la primera fila convertida a T (default si no hay fila o es NULL).</summary>
+            public T? Escalar<T>(string texto, object? parametros = null)
+            {
+                using (var cmd = Comando(texto, parametros)) return Convertir<T>(cmd.ExecuteScalar());
+            }
+        }
+
         // Crea el comando con su tipo (texto o SP), timeout opcional y parámetros ya convertidos.
         private static SqlCommand Crear(SqlConnection cn, string texto, object? parametros, bool esSp, int? timeoutSeg)
         {

@@ -1,4 +1,4 @@
-﻿using bufinscustomers.Models;
+﻿﻿using bufinscustomers.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -186,7 +186,7 @@ namespace bufinscustomers.Controllers
                     }
                 }
 
-                Bd.Ejecutar(CadenaConexion, "sp_EliminarUsuario", new { Id = idUsuario }, esSp: true);
+                usuarioService2.Eliminar(idUsuario);
 
                 SetSuccessMessage("Usuario eliminado correctamente.");
                 notificacionesService.Crear(UsuarioSesionHelper.UsuarioActual?.Id ?? 0, R("Notif_UsuarioEliminado"), null, "warning", "/Usuario/Usuarios");
@@ -234,41 +234,26 @@ namespace bufinscustomers.Controllers
 
             try
             {
-                using (SqlConnection connection = new SqlConnection(CadenaConexion))
                 {
-                    using (SqlCommand command = new SqlCommand("sp_EditarUsuario", connection))
+                    if (oUsuario.Admin == null)
                     {
-                        if (oUsuario.Admin == null)
-                        {
-                            oUsuario.Admin = 0;
-                        }
-
-                        // Validar que Admin esté en rango válido (0, 1, 2)
-                        if (oUsuario.Admin < 0 || oUsuario.Admin > 2)
-                        {
-                            oUsuario.Admin = 0;
-                        }
-
-                        // Super Admin → empresa principal (Bufins) por defecto si no se indicó otra.
-                        if (oUsuario.Admin == 2 && (oUsuario.IdEmpresa ?? 0) == 0)
-                        {
-                            var idPrincipal = empresaService.ObtenerIdEmpresaPrincipal();
-                            if (idPrincipal.HasValue) oUsuario.IdEmpresa = idPrincipal.Value;
-                        }
-
-                        command.CommandType = CommandType.StoredProcedure;
-                        command.Parameters.AddWithValue("@Id", oUsuario.Id);
-                        command.Parameters.AddWithValue("@Nombre", oUsuario.Nombre);
-                        command.Parameters.AddWithValue("@Apellidos", oUsuario.Apellidos);
-                        command.Parameters.AddWithValue("@Correo", oUsuario.Correo);
-                        command.Parameters.AddWithValue("@Telefono", oUsuario.Telefono);
-                        command.Parameters.AddWithValue("@Admin", oUsuario.Admin);
-                        command.Parameters.AddWithValue("@IdEmpresa", oUsuario.IdEmpresa);
-                        command.Parameters.AddWithValue("@Usuario", oUsuario.Usuario);
-
-                        connection.Open();
-                        command.ExecuteNonQuery();
+                        oUsuario.Admin = 0;
                     }
+
+                    // Validar que Admin esté en rango válido (0, 1, 2)
+                    if (oUsuario.Admin < 0 || oUsuario.Admin > 2)
+                    {
+                        oUsuario.Admin = 0;
+                    }
+
+                    // Super Admin → empresa principal (Bufins) por defecto si no se indicó otra.
+                    if (oUsuario.Admin == 2 && (oUsuario.IdEmpresa ?? 0) == 0)
+                    {
+                        var idPrincipal = empresaService.ObtenerIdEmpresaPrincipal();
+                        if (idPrincipal.HasValue) oUsuario.IdEmpresa = idPrincipal.Value;
+                    }
+
+                    usuarioService.Editar(oUsuario);
 
                     // Si el rol cambió, reiniciar los permisos de menú a los del nuevo rol por defecto
                     if (oUsuario.Admin != adminAnterior)
@@ -384,37 +369,7 @@ namespace bufinscustomers.Controllers
                 if (idPrincipal.HasValue) oUsuario.IdEmpresa = idPrincipal.Value;
             }
 
-            using (SqlConnection cn = new SqlConnection(CadenaConexion))
-            {
-                SqlCommand cmd = new SqlCommand("sp_RegistrarUsuario", cn);
-                cmd.Parameters.AddWithValue("Usuario", oUsuario.Usuario);
-                cmd.Parameters.AddWithValue("Clave", oUsuario.Clave);
-                cmd.Parameters.AddWithValue("Nombre", oUsuario.Nombre);
-                cmd.Parameters.AddWithValue("Apellidos", oUsuario.Apellidos);
-                cmd.Parameters.AddWithValue("Correo", oUsuario.Correo);
-                cmd.Parameters.AddWithValue("Telefono", oUsuario.Telefono);
-                cmd.Parameters.AddWithValue("Admin", oUsuario.Admin);
-                cmd.Parameters.AddWithValue("IdEmpresa", oUsuario.IdEmpresa);
-                cmd.Parameters.Add("Registrado", SqlDbType.Bit).Direction = ParameterDirection.Output;
-                cmd.Parameters.Add("Mensaje", SqlDbType.VarChar, 100).Direction = ParameterDirection.Output;
-                cmd.CommandType = CommandType.StoredProcedure;
-                cn.Open();
-                cmd.ExecuteNonQuery();
-                registrado = Convert.ToBoolean(cmd.Parameters["Registrado"].Value);
-                mensaje = cmd.Parameters["Mensaje"].Value.ToString();
-                if (registrado)
-                {
-                    // SP_RegistrarUsuario no devuelve el Id; lo obtenemos con una consulta directa
-                    using (SqlCommand cmdGetId = new SqlCommand(
-                        "SELECT Id FROM Usuarios WHERE Usuario = @Usuario", cn))
-                    {
-                        cmdGetId.Parameters.AddWithValue("@Usuario", oUsuario.Usuario);
-                        var idResult = cmdGetId.ExecuteScalar();
-                        if (idResult != null && idResult != DBNull.Value)
-                            usuarioId = Convert.ToInt32(idResult);
-                    }
-                }
-            }
+            registrado = usuarioService2.Registrar(oUsuario, out mensaje, out usuarioId);
 
             if (registrado)
             {
@@ -501,9 +456,7 @@ namespace bufinscustomers.Controllers
             {
                 string claveEncriptada = HashearContrasena(nuevaClave.Trim());
 
-                Bd.Ejecutar(CadenaConexion, "sp_CambiarClaveUsuario",
-                    new { IdUsuario = idUsuario, NuevaClave = claveEncriptada },
-                    esSp: true);
+                usuarioService2.CambiarClave(idUsuario, claveEncriptada);
 
                 SetSuccessMessage("Clave actualizada correctamente.");
             }
@@ -747,9 +700,7 @@ namespace bufinscustomers.Controllers
             var base64 = Convert.ToBase64String(bytes);
             var nombreImagen = Path.GetFileName(imagenArchivo.FileName);
 
-            Bd.Ejecutar(CadenaConexion, "sp_GuardarImagenUsuario",
-                new { UsuarioId = usuarioId, NombreImagen = nombreImagen, TipoImagen = tipoImagen, ImagenBase64 = base64 },
-                esSp: true);
+            usuarioService2.GuardarImagen(usuarioId, nombreImagen, tipoImagen, base64);
             return true;
         }
 

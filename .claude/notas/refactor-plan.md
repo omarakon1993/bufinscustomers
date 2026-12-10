@@ -145,3 +145,11 @@ F2 limpieza sin riesgo → F3 datos → F4 DI → F5 dividir/base informes → F
 - Verificación: se comparó, contra la BD y en solo lectura, el resultado completo de cada SP con el de la consulta nueva (14 casos: Super Admin, usuario normal, admin de empresa, empresa con y sin configuración, auditoría con y sin empresa…): idénticos. La prueba `LosSpMigradosYaNoSeUsanEnElCodigo` impide volver a llamarlos.
 - Los 10 SP siguen en la BD sin llamadores hasta la fase 5 (renombrar a `zz_`, observar, `DROP`).
 - Hallazgo de datos: `dbo.Reportes` tiene 1 fila cuya empresa no existe en `Empresas`; ni el SP ni la consulta nueva la muestran (INNER JOIN).
+
+## Migración de SP a código — Fase 2 (2026-12-09)
+
+- Escrituras de empresas, reportes y usuarios pasan a `EmpresaService`, `ReportesService` y `UsuarioService` (Registrar/Editar/Eliminar/CambiarClave/GuardarImagen) con las mismas validaciones y mensajes del SP. Sentencias en `Helpers/ComandosBase.cs`; transacciones con `Bd.EnTransaccion` (`Tx.Ejecutar/Escalar`). Altas con `UPDLOCK, HOLDLOCK` en la comprobación de duplicados.
+- Mejora: `EliminarEmpresa` ahora borra empresa + reportes + auditoría de cargues en UNA transacción (el SP no la tenía).
+- Errores técnicos al crear/editar empresa o crear reporte salen por `MensajeErrorHelper` (antes `ERROR_MESSAGE()` crudo).
+- Retirada la ruta pública `Acceso/Registrar` (sin vista, sin enlaces, llamaba a `sp_RegistrarUsuario` con 2 de 10 parámetros).
+- SP aún en la BD hasta la Fase 5; `Migrados` del test guardián ampliado. Pendiente: scripts `Retirar_Fase2_*` tras publicar.

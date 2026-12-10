@@ -53,7 +53,10 @@ namespace Bufins.Pruebas
         {
             "sp_ObtenerAlertasHome", "sp_ObtenerAuditoriaCarguesPorEmpresa", "sp_ObtenerCodigosPermisosUsuario",
             "sp_ObtenerConfiguracionPorEmpresa", "sp_ObtenerEmpresas", "sp_ObtenerMenuUsuario", "sp_ObtenerModelosEjecucion",
-            "sp_ObtenerOpcionesMenuUsuarioConEstado", "sp_ObtenerReportes", "sp_ObtenerUsuarios"
+            "sp_ObtenerOpcionesMenuUsuarioConEstado", "sp_ObtenerReportes", "sp_ObtenerUsuarios",
+            // Fase 2 (2026-12-09)
+            "sp_RegistrarEmpresa", "sp_EditarEmpresa", "sp_EliminarEmpresa", "sp_RegistrarReporte", "sp_EditarReporte", "sp_EliminarReporte",
+            "SP_RegistrarUsuario", "SP_EditarUsuario", "sp_EliminarUsuario", "sp_CambiarClaveUsuario", "sp_GuardarImagenUsuario"
         };
 
         [Fact]
