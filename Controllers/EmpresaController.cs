@@ -189,7 +189,16 @@ namespace bufinscustomers.Controllers
                 return RedirectToAction("Empresas");
             }
 
-            bool eliminado = empresaService.EliminarEmpresa(idEmpresa);
+            bool eliminado;
+            try
+            {
+                eliminado = empresaService.EliminarEmpresa(idEmpresa);
+            }
+            catch (System.Exception ex)
+            {
+                SetErrorMessage(MensajeError(ex));
+                return RedirectToAction("Empresas");
+            }
 
             if (eliminado)
             {

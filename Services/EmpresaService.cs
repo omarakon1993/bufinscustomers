@@ -263,10 +263,17 @@ namespace bufinscustomers.Services
         public bool EliminarEmpresa(int idEmpresa)
         {
             // Antes sp_EliminarEmpresa (sin transacción): ahora empresa + reportes + auditoría de cargues van juntos o ninguno.
+            // Antes fallaba con «conflicto con la FOREIGN KEY» en cuanto la empresa tenía configuración: se limpia primero lo que la referenciaba.
             int filas = Bd.EnTransaccion(CadenaConexion, tx =>
-                tx.Ejecutar(ComandosBase.EmpresaEliminar, new { EmpId = idEmpresa })
-                + tx.Ejecutar(ComandosBase.EmpresaEliminarReportes, new { EmpId = idEmpresa })
-                + tx.Ejecutar(ComandosBase.EmpresaEliminarAuditoriaCargues, new { EmpId = idEmpresa }));
+            {
+                if (tx.Escalar<int>(ComandosBase.EmpresaIntegraciones, new { EmpId = idEmpresa }) > 0)
+                    throw new InvalidOperationException("La empresa tiene integraciones de API. Elimínelas antes de eliminar la empresa.");
+                foreach (var sql in ComandosBase.EmpresaLimpiezaPrevia)
+                    tx.Ejecutar(sql, new { EmpId = idEmpresa });
+                return tx.Ejecutar(ComandosBase.EmpresaEliminar, new { EmpId = idEmpresa })
+                    + tx.Ejecutar(ComandosBase.EmpresaEliminarReportes, new { EmpId = idEmpresa })
+                    + tx.Ejecutar(ComandosBase.EmpresaEliminarAuditoriaCargues, new { EmpId = idEmpresa });
+            });
             bool eliminado = filas > 0;
 
             return eliminado;

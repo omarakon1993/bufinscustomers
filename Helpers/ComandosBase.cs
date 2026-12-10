@@ -50,6 +50,21 @@ namespace bufinscustomers.Helpers
         // Mismo orden que el SP: empresa, reportes y auditoría de cargues de esa empresa.
         public const string EmpresaEliminar = "DELETE FROM Empresas WHERE EmpId = @EmpId";
         public const string EmpresaEliminarReportes = "DELETE FROM Reportes WHERE IdEmpresa = @EmpId";
+        // Tablas con llave foránea hacia la empresa que NO se borran en cascada y la bloqueaban («conflicto con la restricción FOREIGN KEY»).
+        // Son configuración propia de la empresa. Con IF OBJECT_ID por si el entorno no tiene alguna.
+        public static readonly string[] EmpresaLimpiezaPrevia =
+        {
+            "IF OBJECT_ID('dbo.ConfigAnosHistoricos') IS NOT NULL DELETE FROM ConfigAnosHistoricos WHERE IdConfiguracion IN (SELECT Id FROM ConfiguracionesEmpresas WHERE IdEmpresa = @EmpId)",
+            "IF OBJECT_ID('dbo.CargueHojasEmpresas') IS NOT NULL DELETE FROM CargueHojasEmpresas WHERE IdEmpresa = @EmpId",
+            "IF OBJECT_ID('dbo.ConfiguracionIAEmpresa') IS NOT NULL DELETE FROM ConfiguracionIAEmpresa WHERE IdEmpresa = @EmpId",
+            "IF OBJECT_ID('dbo.EmpresaPersonalizaciones') IS NOT NULL DELETE FROM EmpresaPersonalizaciones WHERE IdEmpresa = @EmpId",
+            "IF OBJECT_ID('dbo.MenuOpcionesEmpresas') IS NOT NULL DELETE FROM MenuOpcionesEmpresas WHERE IdEmpresa = @EmpId",
+            "IF OBJECT_ID('dbo.Rel_BalancePpto') IS NOT NULL DELETE FROM Rel_BalancePpto WHERE IdEmpresa = @EmpId",
+        };
+
+        // Una empresa con integraciones de API (claves, ejecuciones, idempotencia, webhooks) no se elimina: primero se retiran las integraciones.
+        public const string EmpresaIntegraciones = "IF OBJECT_ID('dbo.Integraciones') IS NOT NULL SELECT COUNT(*) FROM Integraciones WHERE IdEmpresa = @EmpId ELSE SELECT 0";
+
         public const string EmpresaEliminarAuditoriaCargues = "DELETE FROM AuditoriaCargues WHERE IdEmpresa = @EmpId";
 
         // ── Reportes (antes sp_RegistrarReporte, sp_EditarReporte, sp_EliminarReporte) ──
