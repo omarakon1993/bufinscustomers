@@ -8,6 +8,7 @@ Copia de las definiciones **tal como estaban en la BD el 2026-12-09** (extraída
 
 - **Se quedan:** los 8 `sp_Modelo*` y, por la regla de paridad Excel↔API, `sp_ValidarCargueStaging` y `sp_ConfirmarCargueStaging` (únicos SP de reglas de cargue).
 - **Fase 0 (esta):** respaldo de definiciones, este mapa, prueba guardián de inventario y retiro del SP sin uso.
+- **Fase 4 (HECHA 2026-12-09):** `SP_ValidarPlantillaInicial` → `CargueOrquestadorService.EjecutarValidacionDatos`. Verificado contra la BD: mismo resultado que el SP (éxito y «empresa no determinada»); las 4 tablas Z_ que revisa no existen hoy, por lo que no genera errores.
 - **Fase 3 (HECHA 2026-12-09):** configuración por empresa y supuestos del balance ppto en servicios (`Bd.Tx.Sobre` permite reutilizar la transacción del cierre de año).
 - **Fase 2 (HECHA 2026-12-09):** escrituras de empresas, usuarios y reportes en servicios con transacción (`Bd.EnTransaccion`, `Helpers/ComandosBase.cs`); la ruta pública `Acceso/Registrar` (sin vista, con SP mal llamado) se retiró.
 - **Fase 1 (HECHA 2026-12-09):** lecturas (`sp_Obtener*`), verificadas contra la BD comparando el resultado completo del SP y de la consulta nueva (14 casos idénticos). Los SP quedan en la BD hasta la fase 5. **Fase 2:** altas, ediciones y bajas de empresas, usuarios y reportes. **Fase 3:** configuración por empresa. **Fase 4:** `SP_ValidarPlantillaInicial` (verificar si sigue vivo).
@@ -53,6 +54,6 @@ Copia de las definiciones **tal como estaban en la BD el 2026-12-09** (extraída
 | `SP_RegistrarUsuario` | 2 ✔ migrado 2026-12-09 | 28 | @Usuario, @Clave, @Nombre, @Apellidos, @Correo, @Telefono, @Admin, @IdEmpresa, @Registrado OUT, @Mensaje OUT | AccesoController.cs, UsuarioController.cs | OUTPUT |
 | `sp_ValidarCargueStaging` | Se queda (cargues) | 449 | @IdLote | DatosController.Cargue.cs, HomeController.cs, AlertasHomeService.cs, CargueOrquestadorService.Api.cs, CargueOrquestadorService.cs, CargueStagingService.cs, ApiV1.cs, CargueHojasModels.cs, CargueLoteModels.cs | transacción, SQL dinámico, OUTPUT, 5 validación(es) IF EXISTS |
 | `sp_ValidarCargueStaging_Backup` | 0 (sin uso: retirar) | 632 | @IdLote | — | transacción, SQL dinámico, OUTPUT, 7 validación(es) IF EXISTS |
-| `SP_ValidarPlantillaInicial` | 4 | 94 | @IdUsuario | CargueOrquestadorService.cs, CargueExcelModels.cs | temporales, 1 validación(es) IF EXISTS |
+| `SP_ValidarPlantillaInicial` | 4 ✔ migrado 2026-12-09 | 94 | @IdUsuario | CargueOrquestadorService.cs, CargueExcelModels.cs | temporales, 1 validación(es) IF EXISTS |
 
 `sp_ValidarCargueStaging_Backup` no lo usa ningún código; su retiro está preparado en `Retirar_sp_ValidarCargueStaging_Backup.sql` (manual, **no se ejecutó**).

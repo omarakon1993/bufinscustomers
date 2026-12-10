@@ -152,5 +152,25 @@ namespace bufinscustomers.Helpers
         public const string SupuestosInsertarPlantilla =
             "INSERT INTO dbo.Rel_BalancePpto ({0}, Valor, IdEmpresa, IdUsuarioCarga, FechaCarga) " +
             "SELECT {0}, NULL, @IdEmpresa, @IdUsuario, GETDATE() FROM dbo.Rel_BalancePpto WHERE IdEmpresa = @Ref";
+
+        // ── Validación posterior al cargue de ejecución (antes SP_ValidarPlantillaInicial) ──
+        // Revisa las tablas fijas Z_ del usuario/empresa si existen en el entorno (hoy ninguna existe, así que no genera errores).
+        public const string ValidacionEmpresaDelUsuario = "SELECT IdEmpresa FROM dbo.Usuarios WHERE Id = @IdUsuario";
+
+        public static readonly string[] ValidacionPlantilla =
+        {
+            "IF OBJECT_ID(N'dbo.Z_AñoEjecución') IS NOT NULL SELECT CONCAT('Z_AñoEjecución - Año inválido: \"', [AÑOACTUAL], '\". Debe ser el año actual (', YEAR(GETDATE()), ') sin puntos.') " +
+            "FROM dbo.[Z_AñoEjecución] WHERE IdEmpresa = @IdEmpresa AND IdUsuario = @IdUsuario AND (TRY_CAST([AÑOACTUAL] AS INT) IS NULL OR [AÑOACTUAL] <> YEAR(GETDATE()))",
+
+            "IF OBJECT_ID(N'dbo.Z_Empresas') IS NOT NULL SELECT CONCAT('Z_Empresas - Nombre de empresa inválido: \"', Z.EMPRESA, '\". No se encuentra en la lista de empresas registradas.') " +
+            "FROM dbo.Z_Empresas Z LEFT JOIN dbo.Empresas E ON LTRIM(RTRIM(Z.EMPRESA)) = LTRIM(RTRIM(E.EmpNombre)) " +
+            "WHERE Z.IdEmpresa = @IdEmpresa AND Z.IdUsuario = @IdUsuario AND E.EmpNombre IS NULL",
+
+            "IF OBJECT_ID(N'dbo.Z_Ajuste1') IS NOT NULL SELECT CONCAT('Z_Ajuste1 - Valor inválido: \"', AJUSTE1, '\". Valores válidos: Ebitda, No Ebitda.') " +
+            "FROM dbo.Z_Ajuste1 WHERE IdEmpresa = @IdEmpresa AND IdUsuario = @IdUsuario AND UPPER(LTRIM(RTRIM(AJUSTE1))) NOT IN ('EBITDA', 'NO EBITDA')",
+
+            "IF OBJECT_ID(N'dbo.Z_Ajuste2') IS NOT NULL SELECT CONCAT('Z_Ajuste2 - Valor inválido: \"', AJUSTE2, '\". Valores válidos: GASTOS FIJOS, VARIABLES, OTROS GASTOS.') " +
+            "FROM dbo.Z_Ajuste2 WHERE IdEmpresa = @IdEmpresa AND IdUsuario = @IdUsuario AND UPPER(LTRIM(RTRIM(AJUSTE2))) NOT IN ('GASTOS FIJOS', 'VARIABLES', 'OTROS GASTOS')",
+        };
     }
 }

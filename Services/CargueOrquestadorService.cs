@@ -650,38 +650,28 @@ namespace bufinscustomers.Services
         {
             try
             {
-                using (var conn = new SqlConnection(CadenaConexion))
-                using (var cmd = new SqlCommand("dbo.SP_ValidarPlantillaInicial", conn))
-                using (var adapter = new SqlDataAdapter(cmd))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@IdUsuario", idUsuario);
+                // Antes SP_ValidarPlantillaInicial. Mismo resultado: «0 | Catch Error | texto» por cada error, o el mensaje de éxito.
+                int? idEmpresa = Bd.Escalar<int?>(CadenaConexion, ComandosBase.ValidacionEmpresaDelUsuario, new { IdUsuario = idUsuario });
+                var mensajes = new List<string>();
+                if (idEmpresa == null)
+                    mensajes.Add("No se pudo determinar la empresa del usuario.");
+                else
+                    foreach (var sql in ComandosBase.ValidacionPlantilla)
+                        mensajes.AddRange(Bd.Lista(CadenaConexion, sql, new { IdEmpresa = idEmpresa.Value, IdUsuario = idUsuario },
+                            r => r.IsDBNull(0) ? "" : r.GetString(0)));
 
-                    var dt = new DataTable();
-                    adapter.Fill(dt);
+                if (mensajes.Count == 0)
+                    return (true, "Datos importados correctamente.");
 
-                    if (dt.Rows.Count == 1 &&
-                        int.TryParse(dt.Rows[0]["CodMessage"]?.ToString(), out int codMessage) &&
-                        codMessage == 1)
-                    {
-                        return (true, dt.Rows[0]["ErrorMessage"]?.ToString() ?? "Validación exitosa.");
-                    }
-                    else
-                    {
-                        var errores = new StringBuilder();
-                        errores.AppendLine("Se detectaron errores en la validación:");
-                        foreach (DataRow row in dt.Rows)
-                        {
-                            var valores = row.ItemArray.Select(v => v?.ToString()).Where(v => !string.IsNullOrWhiteSpace(v));
-                            errores.AppendLine(string.Join(" | ", valores));
-                        }
-                        return (false, errores.ToString());
-                    }
-                }
+                var errores = new StringBuilder();
+                errores.AppendLine("Se detectaron errores en la validación:");
+                foreach (var m in mensajes)
+                    errores.AppendLine("0 | Catch Error | " + m);
+                return (false, errores.ToString());
             }
             catch (Exception ex)
             {
-                LogToFile($"Error en SP_ValidarPlantillaInicial: {ex.Message}");
+                LogToFile($"Error en la validación posterior del cargue: {ex.Message}");
                 return (true, "Datos cargados (no se pudo ejecutar validación adicional).");
             }
         }

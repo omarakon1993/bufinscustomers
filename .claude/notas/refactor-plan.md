@@ -159,3 +159,9 @@ F2 limpieza sin riesgo → F3 datos → F4 DI → F5 dividir/base informes → F
 - `ConfiguracionEmpresaService` (GuardarConfiguracionBasica, Agregar/Eliminar/ActualizarOrden de ítems) y `SupuestosBalancePptoService.Inicializar` sin SP. Tablas/columnas de las listas en `ComandosBase.ListasConfig` (nunca del usuario); `AnoHistorico` solo agregar/eliminar (como el SP).
 - Variantes con `Bd.Tx` (`Bd.Tx.Sobre(conn, tx)`) para que el cierre de año en `ConfiguracionEmpresaController` comparta su transacción. Cambio: antes los SP tragaban sus errores dentro de esa transacción; ahora un fallo lanza y el cierre completo se deshace.
 - Pendiente: `Retirar_Fase3_*` tras publicar; Fase 4 `SP_ValidarPlantillaInicial`; Fase 5 DROP.
+
+## Migración de SP a código — Fase 4 (2026-12-09)
+
+- `SP_ValidarPlantillaInicial` → `CargueOrquestadorService.EjecutarValidacionDatos` (consultas en `ComandosBase.ValidacionPlantilla`). Revisa Z_AñoEjecución/Z_Empresas/Z_Ajuste1/Z_Ajuste2 solo si existen (hoy ninguna: siempre «Datos importados correctamente.», que se mantiene). Un error SQL al validar ahora cae al aviso «no se pudo ejecutar validación adicional» (antes del SP salía como fila de error).
+- No cambia la paridad Excel↔API: `sp_ValidarCargueStaging` y `sp_ConfirmarCargueStaging` se quedan (decisión Fase 0).
+- Pendiente: `Retirar_Fase4_*` tras publicar; Fase 5 DROP.
