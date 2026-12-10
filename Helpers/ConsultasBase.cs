@@ -3,7 +3,7 @@ namespace bufinscustomers.Helpers
     /// <summary>
     /// Consultas de lectura que antes vivían en procedimientos almacenados (migración de SP a código, fase 1).
     /// Cada texto es el SELECT del SP original, sin cambios de columnas ni de orden; las definiciones históricas
-    /// están respaldadas en <c>Sql/Procedimientos/</c>. SQL compatible con SQL Server 2012.
+    /// están en la etiqueta git <c>sp-definiciones-archivo</c> (<c>Sql/Procedimientos/</c>). SQL compatible con SQL Server 2012.
     /// </summary>
     public static class ConsultasBase
     {

@@ -2,7 +2,7 @@ namespace bufinscustomers.Helpers
 {
     /// <summary>
     /// Sentencias de escritura que antes vivían en procedimientos almacenados (migración de SP a código, fase 2).
-    /// Cada texto reproduce la lógica del SP original; las definiciones históricas están en <c>Sql/Procedimientos/</c>.
+    /// Cada texto reproduce la lógica del SP original; las definiciones históricas están en la etiqueta git <c>sp-definiciones-archivo</c> (<c>Sql/Procedimientos/</c>).
     /// Las validaciones («existe», «NIT repetido»…) las hace el servicio con las consultas de este archivo dentro de
     /// una transacción. SQL compatible con SQL Server 2012.
     /// </summary>

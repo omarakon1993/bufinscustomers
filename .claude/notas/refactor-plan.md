@@ -172,3 +172,5 @@ F2 limpieza sin riesgo → F3 datos → F4 DI → F5 dividir/base informes → F
 - `Retirar_Fase5_Eliminar_Todo.sql` = DROP de los 27 `zz_` (irreversible, definiciones respaldadas en `Sql/Procedimientos/`). No incluye `zz_sp_ValidarCargueStaging_Backup`.
 - Nuevo guardián `ElCodigoSoloLlamaALosSpPermitidos`. Regla en CLAUDE.md actualizada: no crear SP nuevos.
 - Pendiente (usuario): observar log sin errores unos días → ejecutar el script → rotar la contraseña de BD compartida en el chat. No pude revisar los jobs de SQL Agent (sin permiso sobre msdb): confirmar que ninguno llama a estos SP.
+
+- **Cierre del repositorio (2026-12-09):** la carpeta `Sql/Procedimientos/` (38 definiciones, README-mapa y scripts `Retirar_*`) se eliminó del árbol por decisión del usuario, que respaldó por su lado. Sigue en el historial: `git show sp-definiciones-archivo:Sql/Procedimientos/README.md` y `git ls-tree -r sp-definiciones-archivo --name-only Sql/Procedimientos`. El guardián de inventario quedó reducido a `ElCodigoSoloLlamaALosSpPermitidos`.
