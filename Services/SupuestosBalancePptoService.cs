@@ -245,6 +245,59 @@ namespace bufinscustomers.Services
             return total;
         }
 
+        // ───────────────────────── Copia entre empresas ─────────────────────────
+
+        /// <summary>Qué pasaría al copiar los supuestos de una empresa a otra (sin escribir nada).</summary>
+        public ResumenCopiaSupuestos VistaPreviaCopia(int idOrigen, int idDestino)
+        {
+            var r = new ResumenCopiaSupuestos();
+            var p = new { Origen = idOrigen, Destino = idDestino };
+            Bd.LeerPrimera(CadenaConexion, ComandosBase.SupuestosCopiaConteo, p, rd =>
+            {
+                r.FilasOrigen = rd.GetInt32(0); r.ConValorOrigen = rd.GetInt32(1);
+                r.FilasDestino = rd.GetInt32(2); r.ConValorDestino = rd.GetInt32(3);
+            });
+            // Si el destino no tiene estructura, se crearía igual a la del origen: todo valor del origen es «nuevo».
+            if (r.FilasDestino == 0) { r.Nuevos = r.ConValorOrigen; r.CreaEstructura = r.FilasOrigen > 0; return r; }
+            Bd.LeerPrimera(CadenaConexion, ComandosBase.SupuestosCopiaImpacto, p, rd =>
+            {
+                r.Nuevos = rd.IsDBNull(0) ? 0 : rd.GetInt32(0);
+                r.Reemplazos = rd.IsDBNull(1) ? 0 : rd.GetInt32(1);
+                r.Iguales = rd.IsDBNull(2) ? 0 : rd.GetInt32(2);
+            });
+            return r;
+        }
+
+        /// <summary>
+        /// Copia los valores de una empresa a otra. Si el destino no tiene supuestos crea primero su estructura con la del origen.
+        /// <paramref name="sobrescribir"/> false = solo rellena los vacíos del destino. Devuelve filas escritas y si creó estructura.
+        /// </summary>
+        public ResultadoCopiaSupuestos CopiarEntreEmpresas(int idOrigen, int idDestino, bool sobrescribir, int idUsuario)
+        {
+            var res = new ResultadoCopiaSupuestos();
+            if (!Disponible() || idOrigen == idDestino) return res;
+            bool aud;
+            using (var cn = new SqlConnection(CadenaConexion)) { cn.Open(); aud = TieneAuditoria(cn); }
+            string asignaAud = aud ? ", d.IdUsuarioModificacion = @Usuario, d.FechaModificacion = GETDATE()" : "";
+
+            return Bd.EnTransaccion(CadenaConexion, tx =>
+            {
+                if (tx.Escalar<int>(ComandosBase.SupuestosYaTiene, new { IdEmpresa = idOrigen }) == 0) return res;
+                if (tx.Escalar<int>(ComandosBase.SupuestosYaTiene, new { IdEmpresa = idDestino }) == 0)
+                {
+                    string columnas = tx.Escalar<string>(ComandosBase.SupuestosColumnas);
+                    if (string.IsNullOrEmpty(columnas)) return res;
+                    // «columnas» sale del catálogo de la BD ya con QUOTENAME: no viene del usuario.
+                    res.FilasCreadas = tx.Ejecutar(string.Format(ComandosBase.SupuestosInsertarPlantilla, columnas),
+                        new { IdEmpresa = idDestino, IdUsuario = idUsuario, Ref = idOrigen }, timeoutSeg: 120);
+                }
+                res.FilasCopiadas = tx.Ejecutar(string.Format(ComandosBase.SupuestosCopiaAplicar, asignaAud),
+                    new { Origen = idOrigen, Destino = idDestino, Usuario = idUsuario, Sobrescribir = sobrescribir ? 1 : 0 }, timeoutSeg: 120);
+                res.Exito = true;
+                return res;
+            });
+        }
+
         // ───────────────────────── Excel ─────────────────────────
 
         private List<string> ColumnasExcel(SqlConnection cn)

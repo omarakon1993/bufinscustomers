@@ -66,4 +66,24 @@ namespace bufinscustomers.Models
         public int Total { get; set; }
         public List<int> MesesPendientes { get; } = new List<int>();
     }
+
+    /// <summary>Vista previa de copiar supuestos de una empresa a otra.</summary>
+    public class ResumenCopiaSupuestos
+    {
+        public int FilasOrigen { get; set; }
+        public int ConValorOrigen { get; set; }
+        public int FilasDestino { get; set; }
+        public int ConValorDestino { get; set; }
+        public int Nuevos { get; set; }
+        public int Reemplazos { get; set; }
+        public int Iguales { get; set; }
+        public bool CreaEstructura { get; set; }
+    }
+
+    public class ResultadoCopiaSupuestos
+    {
+        public bool Exito { get; set; }
+        public int FilasCreadas { get; set; }
+        public int FilasCopiadas { get; set; }
+    }
 }

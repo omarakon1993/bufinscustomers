@@ -153,6 +153,33 @@ namespace bufinscustomers.Helpers
             "INSERT INTO dbo.Rel_BalancePpto ({0}, Valor, IdEmpresa, IdUsuarioCarga, FechaCarga) " +
             "SELECT {0}, NULL, @IdEmpresa, @IdUsuario, GETDATE() FROM dbo.Rel_BalancePpto WHERE IdEmpresa = @Ref";
 
+        // ── Copia de supuestos entre empresas (solo Super Admin) ──
+        // Se cruza por (Id, Mes) y misma descripción; las filas CALCULO nunca se tocan.
+        private const string SupuestosCruce =
+            "FROM dbo.Rel_BalancePpto d INNER JOIN dbo.Rel_BalancePpto o ON o.Id = d.Id AND o.Mes = d.Mes " +
+            "AND LTRIM(RTRIM(ISNULL(o.Descripcion,''))) = LTRIM(RTRIM(ISNULL(d.Descripcion,''))) " +
+            "WHERE d.IdEmpresa = @Destino AND o.IdEmpresa = @Origen " +
+            "AND UPPER(ISNULL(o.TipoUnidad,'')) <> 'CALCULO' AND UPPER(ISNULL(d.TipoUnidad,'')) <> 'CALCULO' ";
+
+        public const string SupuestosCopiaConteo =
+            "SELECT " +
+            "(SELECT COUNT(*) FROM dbo.Rel_BalancePpto WHERE IdEmpresa = @Origen AND UPPER(ISNULL(TipoUnidad,'')) <> 'CALCULO') AS FilasOrigen, " +
+            "(SELECT COUNT(*) FROM dbo.Rel_BalancePpto WHERE IdEmpresa = @Origen AND Valor IS NOT NULL AND UPPER(ISNULL(TipoUnidad,'')) <> 'CALCULO') AS ConValorOrigen, " +
+            "(SELECT COUNT(*) FROM dbo.Rel_BalancePpto WHERE IdEmpresa = @Destino AND UPPER(ISNULL(TipoUnidad,'')) <> 'CALCULO') AS FilasDestino, " +
+            "(SELECT COUNT(*) FROM dbo.Rel_BalancePpto WHERE IdEmpresa = @Destino AND Valor IS NOT NULL AND UPPER(ISNULL(TipoUnidad,'')) <> 'CALCULO') AS ConValorDestino";
+
+        /// <summary>Filas del destino que cambiarían: Nuevos = hoy vacías; Reemplazos = hoy con otro valor.</summary>
+        public const string SupuestosCopiaImpacto =
+            "SELECT SUM(CASE WHEN d.Valor IS NULL THEN 1 ELSE 0 END) AS Nuevos, " +
+            "SUM(CASE WHEN d.Valor IS NOT NULL AND d.Valor <> o.Valor THEN 1 ELSE 0 END) AS Reemplazos, " +
+            "SUM(CASE WHEN d.Valor IS NOT NULL AND d.Valor = o.Valor THEN 1 ELSE 0 END) AS Iguales " +
+            SupuestosCruce + "AND o.Valor IS NOT NULL";
+
+        /// <summary>{0} = asignación de auditoría opcional (vacía o «, d.IdUsuarioModificacion = @Usuario, d.FechaModificacion = GETDATE()»).</summary>
+        public const string SupuestosCopiaAplicar =
+            "UPDATE d SET d.Valor = o.Valor{0} " + SupuestosCruce +
+            "AND o.Valor IS NOT NULL AND (d.Valor IS NULL OR (@Sobrescribir = 1 AND d.Valor <> o.Valor))";
+
         // ── Validación posterior al cargue de ejecución (antes SP_ValidarPlantillaInicial) ──
         // Revisa las tablas fijas Z_ del usuario/empresa si existen en el entorno (hoy ninguna existe, así que no genera errores).
         public const string ValidacionEmpresaDelUsuario = "SELECT IdEmpresa FROM dbo.Usuarios WHERE Id = @IdUsuario";

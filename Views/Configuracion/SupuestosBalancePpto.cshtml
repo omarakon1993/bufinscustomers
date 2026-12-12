@@ -3,6 +3,7 @@
     var empresas = (System.Collections.Generic.List<bufinscustomers.Models.Empresas>)ViewBag.Empresas;
     int idEmpresaUsuario = ViewBag.IdEmpresaUsuario;
     bool disponible = ViewBag.Disponible;
+    bool esSuperAdmin = ViewBag.EsSuperAdmin == true;
 
     // Textos para el JS (claves SBP_*, sin el prefijo). Existen en ambos .resx.
     var clavesJs = new[] {
@@ -12,6 +13,8 @@
         "CambiosN","Guardado","Guardando","Deshacer","Deshecho","RellenarTip","SinVacios","UltCambio","UltCambioFecha","Rellenado","GuardadoAuto","ErrorGuardar","ConfCambioEmpresa","SalirSinGuardar","ValorInvalido","SinFilasTitulo","SinFilasTexto","SinEmpresa","ConsultaPrimero","ConsultaPrimeroDesc","SinResultados",
         "ConfInicializarTitulo","ConfInicializarTexto","Inicializado","ErrorRed","Subiendo","BtnSubir",
         "ThFila","ThColumna","ThSeveridad","ThMensaje","SevError","SevAdv","HallTitulo","TotalLineas",
+        "ResDeTotal","ResPendientes","ResTodo","ResMas","ResMenos","ResUltMod",
+        "Copia_EsperaGuardar","Copia_Calculando","Copia_OrigenStat","Copia_CreaEstructura","Copia_Reemplazan","Copia_Aplicar","Copia_Copiando","Copia_Ok","Copia_NadaQueCopiar","Copia_SelEmpresa","Copia_MismaEmpresa",
         "M1","M2","M3","M4","M5","M6","M7","M8","M9","M10","M11","M12"
     };
     var textosJs = new System.Collections.Generic.Dictionary<string, string>();
@@ -65,6 +68,10 @@
                 <button type="button" class="btn btn-sm btn-modern-excel" id="sbpBtnExcel"><i class="fas fa-file-excel mr-1"></i>@Resources.Strings.SBP_BtnExcel</button>
                 <button type="button" class="btn btn-sm btn-modern-secondary" id="sbpBtnPlantilla"><i class="fas fa-download mr-1"></i>@Resources.Strings.SBP_BtnPlantilla</button>
                 <button type="button" class="btn btn-sm btn-modern-gradient" id="sbpBtnCargar"><i class="fas fa-upload mr-1"></i>@Resources.Strings.SBP_BtnCargar</button>
+                @if (esSuperAdmin)
+                {
+                    <button type="button" class="btn btn-sm btn-modern-secondary" id="sbpBtnCopiarEmp" title="@Resources.Strings.SBP_Copia_BtnTip"><i class="fas fa-clone mr-1"></i>@Resources.Strings.SBP_Copia_Btn</button>
+                }
                 <button type="button" class="btn btn-sm btn-modern-success" id="sbpBtnInicializar" style="display:none"><i class="fas fa-plus mr-1"></i>@Resources.Strings.SBP_BtnInicializar</button>
             </div>
         </div>
@@ -83,23 +90,16 @@
 
         <!-- Tablero -->
         <div class="pyg2-section sec-bloque-cab" id="sbpSecResCab"><div class="pyg2-section-title"><span class="t">@Resources.Strings.SBP_SecResumen</span><span class="line"></span></div></div>
-        <div class="sbp-dash" id="sbpDash">
-            <div class="sbp-card"><div class="sbp-card-b">
-                <h6 class="sbp-card-t"><i class="fas fa-chart-pie"></i>@Resources.Strings.SBP_Completitud</h6>
-                <div class="sbp-prog">
-                    <div class="sbp-ring" id="sbpRing"><div class="sbp-ring-in"><span class="sbp-ring-v" id="sbpPct">0%</span><span class="sbp-ring-l">@Resources.Strings.SBP_Completo</span></div></div>
-                    <div class="sbp-kpis">
-                        <div class="sbp-kpi"><b id="sbpKTotal">0</b><small>@Resources.Strings.SBP_KpiTotal</small></div>
-                        <div class="sbp-kpi is-ok"><b id="sbpKDil">0</b><small>@Resources.Strings.SBP_KpiDil</small></div>
-                        <div class="sbp-kpi is-pend"><b id="sbpKPend">0</b><small>@Resources.Strings.SBP_KpiPend</small></div>
-                    </div>
+        <div class="sbp-res" id="sbpDash">
+            <div class="sbp-res-main">
+                <div class="sbp-ring" id="sbpRing" role="img"><div class="sbp-ring-in"><span class="sbp-ring-v" id="sbpPct">0%</span></div></div>
+                <div class="sbp-res-txt">
+                    <div class="sbp-res-t" id="sbpResT"></div>
+                    <div class="sbp-res-s" id="sbpResS"></div>
                 </div>
-                <div class="sbp-trazas" id="sbpTrazas"></div>
-            </div></div>
-            <div class="sbp-card"><div class="sbp-card-b">
-                <h6 class="sbp-card-t"><i class="fas fa-bell"></i>@Resources.Strings.SBP_AtencionTitulo</h6>
-                <div id="sbpInsights"></div>
-            </div></div>
+                <span class="sbp-res-tr" id="sbpTrazas"></span>
+            </div>
+            <div class="sbp-res-pend" id="sbpInsights" style="display:none"></div>
         </div>
 
         <!-- Atajos -->
@@ -197,6 +197,62 @@
     </div>
 </div>
 
+@if (esSuperAdmin)
+{
+<!-- Modal: copiar supuestos de una empresa a otra (solo Super Admin) -->
+<div class="modal fade" id="sbpModalCopiaEmp" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered bf-modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-clone"></i> <span class="bf-modal-titles"><span>@Resources.Strings.SBP_Copia_Titulo</span><span class="bf-modal-sub">@Resources.Strings.SBP_Copia_Sub</span></span></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="sbp-cp-flow">
+                    <div class="sbp-cp-side">
+                        <label for="sbpCpOrigen"><i class="fas fa-building"></i>@Resources.Strings.SBP_Copia_Origen <span class="required">*</span></label>
+                        <select id="sbpCpOrigen" class="form-control"></select>
+                        <small class="sbp-cp-stat" id="sbpCpStatO"></small>
+                    </div>
+                    <div class="sbp-cp-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></div>
+                    <div class="sbp-cp-side">
+                        <label for="sbpCpDestino"><i class="fas fa-bullseye"></i>@Resources.Strings.SBP_Copia_Destino <span class="required">*</span></label>
+                        <select id="sbpCpDestino" class="form-control"></select>
+                        <small class="sbp-cp-stat" id="sbpCpStatD"></small>
+                    </div>
+                </div>
+
+                <div class="bf-section">@Resources.Strings.SBP_Copia_Como</div>
+                <div class="sbp-cp-modos">
+                    <label class="sbp-cp-modo is-on"><input type="radio" name="sbpCpModo" value="vacios" checked />
+                        <i class="fas fa-fill-drip"></i><span><b>@Resources.Strings.SBP_Copia_ModoVacios</b><small>@Resources.Strings.SBP_Copia_ModoVaciosDesc</small></span></label>
+                    <label class="sbp-cp-modo"><input type="radio" name="sbpCpModo" value="todos" />
+                        <i class="fas fa-layer-group"></i><span><b>@Resources.Strings.SBP_Copia_ModoTodo</b><small>@Resources.Strings.SBP_Copia_ModoTodoDesc</small></span></label>
+                </div>
+
+                <div id="sbpCpResultado" style="display:none">
+                    <div class="bf-section">@Resources.Strings.SBP_Copia_Resultado</div>
+                    <div class="sbp-cp-kpis">
+                        <div class="sbp-cp-kpi is-new"><b id="sbpCpNuevos">0</b><small>@Resources.Strings.SBP_Copia_StNuevos</small></div>
+                        <div class="sbp-cp-kpi is-rep"><b id="sbpCpReemp">0</b><small>@Resources.Strings.SBP_Copia_StReemplazos</small></div>
+                        <div class="sbp-cp-kpi"><b id="sbpCpIguales">0</b><small>@Resources.Strings.SBP_Copia_StIguales</small></div>
+                    </div>
+                    <div class="sbp-cp-aviso" id="sbpCpEstructura" style="display:none"><i class="fas fa-info-circle"></i><span>@Resources.Strings.SBP_Copia_CreaEstructura</span></div>
+                    <label class="sbp-cp-aviso is-warn" id="sbpCpConfirmaWrap" style="display:none"><input type="checkbox" id="sbpCpConfirma" /><span id="sbpCpConfirmaTxt"></span></label>
+                </div>
+                <div class="sbp-cp-calc" id="sbpCpCalc" style="display:none"><i class="fas fa-spinner fa-spin"></i> @Resources.Strings.SBP_Copia_Calculando</div>
+                <div class="sbp-cp-err" id="sbpCpErr" style="display:none"></div>
+            </div>
+            <div class="modal-footer">
+                <span class="bf-footer-note"><i class="fas fa-user-shield mr-1"></i>@Resources.Strings.SBP_Copia_Solo</span>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">@Resources.Strings.SBP_BtnCancelar</button>
+                <button type="button" class="btn btn-primary" id="sbpCpOk" disabled><i class="fas fa-clone mr-1"></i>@Resources.Strings.SBP_Copia_Aplicar</button>
+            </div>
+        </div>
+    </div>
+</div>
+}
+
 <!-- Modal: confirmación genérica (claro, estilo de los gestores) -->
 <div class="modal fade" id="sbpModalConf" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -226,7 +282,9 @@
         inicializar:'@Url.Action("Inicializar", "SupuestosBalancePpto")',
         cargar:     '@Url.Action("CargarExcel", "SupuestosBalancePpto")',
         excel:      '@Url.Action("DescargarExcel", "SupuestosBalancePpto")',
-        plantilla:  '@Url.Action("DescargarPlantilla", "SupuestosBalancePpto")'
+        plantilla:  '@Url.Action("DescargarPlantilla", "SupuestosBalancePpto")',
+        previaCopia:'@Url.Action("VistaPreviaCopia", "SupuestosBalancePpto")',
+        copiar:     '@Url.Action("CopiarSupuestos", "SupuestosBalancePpto")'
     };
     var DISPONIBLE = @(disponible ? "true" : "false");
     var ID_USUARIO_EMPRESA = @idEmpresaUsuario;
@@ -323,29 +381,30 @@
     }
 
     // ── Tablero ────────────────────────────────────────────────────────────────
+    var _verTodasPend = false;
     function pintarTablero() {
-        var r = st.resumen;
+        var r = st.resumen, ok = r.pendientes === 0;
         $('#sbpPct').text(r.porcentaje + '%');
-        $('#sbpRing').css('--p', r.porcentaje).toggleClass('is-ok', r.pendientes === 0);
-        $('#sbpKTotal').text(r.total.toLocaleString('es-CO'));
-        $('#sbpKDil').text(r.diligenciados.toLocaleString('es-CO'));
-        $('#sbpKPend').text(r.pendientes.toLocaleString('es-CO'));
-        $('#sbpTrazas').html(
-            '<span><i class="fas fa-cloud-upload-alt"></i>' + esc(T.UltCarga) + ': <b>' + esc(fmtFecha(r.ultimaCarga) || T.SinRegistro) + '</b></span>' +
-            '<span><i class="fas fa-user-edit"></i>' + esc(T.UltMod) + ': <b>' + esc(fmtFecha(r.ultimaModificacion) || T.SinRegistro) + '</b>' +
-            (r.ultimoUsuario ? ' ' + esc(fmt(T.Por, r.ultimoUsuario)) : '') + '</span>' +
-            '<span><i class="fas fa-lock"></i>' + esc(T.KpiCalculo) + ': <b>' + r.calculo + '</b></span>');
+        $('#sbpRing').css('--p', r.porcentaje).toggleClass('is-ok', ok).attr('aria-label', r.porcentaje + '%');
+        $('#sbpDash').toggleClass('is-ok', ok);
+        $('#sbpResT').html(ok ? '<i class="fas fa-check-circle"></i>' + esc(T.ResTodo)
+            : '<span class="sbp-res-pill">' + esc(fmt(T.ResPendientes, r.pendientes.toLocaleString('es-CO'))) + '</span>');
+        $('#sbpResS').text(fmt(T.ResDeTotal, r.diligenciados.toLocaleString('es-CO'), r.total.toLocaleString('es-CO')));
+        // Solo lo útil: el último cambio (con su autor). Fecha de carga y total de filas calculadas ya no se muestran.
+        var f = fmtFecha(r.ultimaModificacion);
+        $('#sbpTrazas').html(f ? '<i class="fas fa-user-edit"></i>' + esc(fmt(T.ResUltMod, f)) + (r.ultimoUsuario ? ' · ' + esc(r.ultimoUsuario) : '') : '');
 
         var $i = $('#sbpInsights');
-        if (r.pendientes === 0) { $i.html('<div class="sbp-insight-ok"><i class="fas fa-check-circle fa-lg"></i>' + esc(T.AtencionOk) + '</div>'); return; }
-        var h = '<div class="sbp-insight-list">';
-        r.lineas.forEach(function (l) {
+        if (ok) { $i.hide().empty(); return; }
+        var L = r.lineas, tope = 6, ver = _verTodasPend ? L : L.slice(0, tope), h = '';
+        ver.forEach(function (l) {
             var detalle = l.pendientes >= 12 || l.pendientes >= l.total ? T.AtencionTodosMeses : fmt(T.AtencionFaltan, mesesTxt(l.meses));
-            h += '<button type="button" class="sbp-insight" data-desc="' + esc(norm(l.descripcion)) + '"><i class="fas fa-exclamation-triangle"></i>' +
-                 '<span><strong>' + esc(l.descripcion) + '</strong><small>' + esc(detalle) + '</small></span><em>' + l.pendientes + '</em></button>';
+            h += '<button type="button" class="sbp-chip-p sbp-insight" data-desc="' + esc(norm(l.descripcion)) + '" title="' + esc(detalle) + '"><span>' + esc(l.descripcion) + '</span><em>' + l.pendientes + '</em></button>';
         });
-        $i.html(h + '</div>');
+        if (L.length > tope) h += '<button type="button" class="sbp-chip-mas" id="sbpPendMas">' + esc(_verTodasPend ? T.ResMenos : fmt(T.ResMas, L.length - tope)) + '</button>';
+        $i.html(h).show();
     }
+    $(document).on('click', '#sbpPendMas', function () { _verTodasPend = !_verTodasPend; pintarTablero(); });
 
     // ── Grilla ─────────────────────────────────────────────────────────────────
     function pintarGrilla() {
@@ -728,18 +787,89 @@
           .always(function () { $b.html('<i class="fas fa-check mr-1"></i>' + esc(T.BtnSubir)).prop('disabled', false); });
     });
 
+    // ── Copiar supuestos de otra empresa (solo Super Admin; el servidor lo vuelve a validar) ──
+    var $cpMod = $('#sbpModalCopiaEmp');
+    if ($cpMod.length) {
+        var _cpPrev = null, _cpReq = 0;
+        function cpOpciones() { return $('#sbpEmpresa').html(); }
+        function cpModo() { return $('input[name=sbpCpModo]:checked').val(); }
+        function cpEstado() {
+            var o = +$('#sbpCpOrigen').val() || 0, d = +$('#sbpCpDestino').val() || 0, p = _cpPrev, listo = false;
+            $('#sbpCpErr').hide();
+            if (o && d && o === d) { $('#sbpCpErr').text(T.Copia_MismaEmpresa).show(); }
+            else if (p) {
+                var todo = cpModo() === 'todos', aplica = p.nuevos + (todo ? p.reemplazos : 0);
+                $('#sbpCpNuevos').text(p.nuevos.toLocaleString('es-CO'));
+                $('#sbpCpReemp').text(p.reemplazos.toLocaleString('es-CO')).closest('.sbp-cp-kpi').toggleClass('is-off', !todo);
+                $('#sbpCpIguales').text(p.iguales.toLocaleString('es-CO'));
+                $('#sbpCpEstructura').toggle(p.creaEstructura);
+                var pideOk = todo && p.reemplazos > 0;
+                $('#sbpCpConfirmaWrap').toggle(pideOk);
+                $('#sbpCpConfirmaTxt').text(fmt(T.Copia_Reemplazan, p.reemplazos.toLocaleString('es-CO')));
+                if (aplica === 0) $('#sbpCpErr').text(T.Copia_NadaQueCopiar).show();
+                listo = aplica > 0 && (!pideOk || $('#sbpCpConfirma').prop('checked'));
+            }
+            $('#sbpCpResultado').toggle(!!p && o !== d);
+            $('#sbpCpOk').prop('disabled', !listo);
+        }
+        function cpConsultar() {
+            var o = +$('#sbpCpOrigen').val() || 0, d = +$('#sbpCpDestino').val() || 0, n = ++_cpReq;
+            _cpPrev = null; $('#sbpCpConfirma').prop('checked', false); $('#sbpCpStatO,#sbpCpStatD').text('');
+            if (!o || !d || o === d) { $('#sbpCpCalc').hide(); cpEstado(); return; }
+            $('#sbpCpCalc').show(); cpEstado();
+            $.get(URL.previaCopia, { idOrigen: o, idDestino: d }).done(function (r) {
+                if (n !== _cpReq) return;
+                if (!r.success) { $('#sbpCpErr').text(r.message || T.ErrorRed).show(); return; }
+                _cpPrev = r;
+                $('#sbpCpStatO').text(fmt(T.Copia_OrigenStat, r.conValorOrigen.toLocaleString('es-CO'), r.filasOrigen.toLocaleString('es-CO')));
+                $('#sbpCpStatD').text(r.filasDestino ? fmt(T.Copia_OrigenStat, r.conValorDestino.toLocaleString('es-CO'), r.filasDestino.toLocaleString('es-CO')) : '');
+                cpEstado();
+            }).fail(function () { if (n === _cpReq) $('#sbpCpErr').text(T.ErrorRed).show(); })
+              .always(function () { if (n === _cpReq) $('#sbpCpCalc').hide(); });
+        }
+        $('#sbpBtnCopiarEmp').on('click', function () {
+            if (Object.keys(st.dirty).length || _guardando) { toast('info', T.Copia_EsperaGuardar); return; }
+            ['#sbpCpOrigen', '#sbpCpDestino'].forEach(function (sel) {
+                var $s = $(sel); if ($s.data('select2')) $s.select2('destroy');
+                $s.html(cpOpciones()).val('');
+                if ($.fn.select2) $s.select2({ width: '100%', dropdownParent: $cpMod.find('.modal-content') });
+            });
+            $('#sbpCpDestino').val(String(st.idEmpresa || '')).trigger('change.select2');
+            $('#sbpCpOrigen').val('').trigger('change.select2');
+            $('input[name=sbpCpModo][value=vacios]').prop('checked', true).trigger('change');
+            _cpPrev = null; cpEstado(); $cpMod.modal('show');
+        });
+        $('#sbpCpOrigen,#sbpCpDestino').on('change', cpConsultar);
+        $(document).on('change', 'input[name=sbpCpModo]', function () {
+            $('.sbp-cp-modo').removeClass('is-on'); $('input[name=sbpCpModo]:checked').closest('.sbp-cp-modo').addClass('is-on');
+            $('#sbpCpConfirma').prop('checked', false); cpEstado();
+        });
+        $('#sbpCpConfirma').on('change', cpEstado);
+        $('#sbpCpOk').on('click', function () {
+            var $b = $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>' + esc(T.Copia_Copiando)), d = +$('#sbpCpDestino').val();
+            $.post(URL.copiar, { __RequestVerificationToken: token(), idOrigen: $('#sbpCpOrigen').val(), idDestino: d, sobrescribir: cpModo() === 'todos' }).done(function (r) {
+                if (!r.success) { $('#sbpCpErr').text(r.message || T.ErrorRed).show(); return; }
+                $cpMod.modal('hide'); toast('success', fmt(T.Copia_Ok, r.copiados.toLocaleString('es-CO')));
+                if (d === st.idEmpresa) consultar();
+            }).fail(function () { $('#sbpCpErr').text(T.ErrorRed).show(); })
+              .always(function () { $b.html('<i class="fas fa-clone mr-1"></i>' + esc(T.Copia_Aplicar)); cpEstado(); });
+        });
+    }
+
     // ── Inicio ─────────────────────────────────────────────────────────────────
     window.addEventListener('beforeunload', function (e) { if (Object.keys(st.dirty).length) { e.preventDefault(); e.returnValue = T.SalirSinGuardar; } });
     $(function () {
         // Secciones plegables con el estilo de los informes; la barra de chips va oculta (solo se usa el clic en el título).
-        InformeSecciones.montar({
-            barra: '#sbpSecBarra', clave: 'sbp', textos: {},
+        var secc = InformeSecciones.montar({
+            barra: '#sbpSecBarra', clave: 'sbp2', textos: {},
             secciones: [
                 { id: 'resumen', cab: '#sbpSecResCab .pyg2-section-title', cuerpo: ['#sbpDash'] },
                 { id: 'atajos',  cab: '#sbpSecAtCab .pyg2-section-title',  cuerpo: ['#sbpAtajos'] },
                 { id: 'grilla',  cab: '#sbpSecGrCab .pyg2-section-title',  cuerpo: ['.sbp-tc'] }
             ]
         });
+        // Los atajos nacen minimizados; si la persona los abre, el navegador recuerda su elección.
+        try { if (localStorage.getItem('secciones.sbp2') === null) secc.fijar('atajos', false, false); } catch (e) { }
         if ($.fn.select2) $('#sbpEmpresa').select2({ width: '100%' });
         var q = new URLSearchParams(location.search).get('idEmpresa');
         var $o = $('#sbpEmpresa option');

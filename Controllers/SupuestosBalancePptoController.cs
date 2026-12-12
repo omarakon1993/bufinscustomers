@@ -46,6 +46,7 @@ namespace bufinscustomers.Controllers
             ViewBag.Empresas = empresas;
             ViewBag.IdEmpresaUsuario = usuario?.IdEmpresa ?? 0;
             ViewBag.Disponible = svc.Disponible();
+            ViewBag.EsSuperAdmin = UsuarioSesionHelper.EsSuperAdmin();
             return View("~/Views/Configuracion/SupuestosBalancePpto.cshtml");
         }
 
@@ -133,6 +134,47 @@ namespace bufinscustomers.Controllers
                     $"Supuestos del balance del ppto inicializados (valores vacíos) para {NombreEmpresa(idEmpresa)}: {n} fila(s)",
                     null, new { filas = n }, idEmpresa: idEmpresa);
                 return Json(new { success = true, filas = n });
+            }
+            catch (Exception ex) { return Json(new { success = false, message = MensajeError(ex) }); }
+        }
+
+        // ───────────── Copiar entre empresas (solo Super Admin) ─────────────
+
+        [HttpGet]
+        [RequierePermiso(SupuestosBalancePptoService.CodigoMenu)]
+        public JsonResult VistaPreviaCopia(int idOrigen, int idDestino)
+        {
+            try
+            {
+                if (!UsuarioSesionHelper.EsSuperAdmin()) return Json(new { success = false, message = R("SBP_SinAcceso") });
+                if (idOrigen <= 0 || idDestino <= 0 || idOrigen == idDestino) return Json(new { success = false, message = R("SBP_Copia_MismaEmpresa") });
+                var r = svc.VistaPreviaCopia(idOrigen, idDestino);
+                return Json(new
+                {
+                    success = true, filasOrigen = r.FilasOrigen, conValorOrigen = r.ConValorOrigen, filasDestino = r.FilasDestino,
+                    conValorDestino = r.ConValorDestino, nuevos = r.Nuevos, reemplazos = r.Reemplazos, iguales = r.Iguales, creaEstructura = r.CreaEstructura
+                });
+            }
+            catch (Exception ex) { return Json(new { success = false, message = MensajeError(ex) }); }
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        [RequierePermiso(SupuestosBalancePptoService.CodigoMenu)]
+        public JsonResult CopiarSupuestos(int idOrigen, int idDestino, bool sobrescribir)
+        {
+            try
+            {
+                if (!UsuarioSesionHelper.EsSuperAdmin()) return Json(new { success = false, message = R("SBP_SinAcceso") });
+                if (idOrigen <= 0 || idDestino <= 0 || idOrigen == idDestino) return Json(new { success = false, message = R("SBP_Copia_MismaEmpresa") });
+                var usuario = UsuarioSesionHelper.UsuarioActual;
+                var res = svc.CopiarEntreEmpresas(idOrigen, idDestino, sobrescribir, usuario.Id);
+                if (!res.Exito) return Json(new { success = false, message = R("SBP_Copia_OrigenSinSupuestos") });
+                auditoriaService.RegistrarCambio(AuditoriaTipo.Configuracion, AuditoriaAccion.Editar,
+                    "SupuestosBalancePpto", idDestino.ToString(),
+                    $"Supuestos del balance del ppto copiados de {NombreEmpresa(idOrigen)} a {NombreEmpresa(idDestino)}: {res.FilasCopiadas} valor(es) " +
+                    $"({(sobrescribir ? "sobrescribiendo" : "solo vacíos")}){(res.FilasCreadas > 0 ? $", estructura creada ({res.FilasCreadas} fila(s))" : "")}",
+                    null, new { origen = idOrigen, destino = idDestino, sobrescribir, copiados = res.FilasCopiadas, estructuraCreada = res.FilasCreadas }, idEmpresa: idDestino);
+                return Json(new { success = true, copiados = res.FilasCopiadas, estructuraCreada = res.FilasCreadas });
             }
             catch (Exception ex) { return Json(new { success = false, message = MensajeError(ex) }); }
         }
