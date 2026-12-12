@@ -211,7 +211,7 @@
 .sbp-cp-modo { display:flex; align-items:flex-start; gap:.65rem; margin:0; padding:.7rem .8rem; border:1.5px solid var(--sbp-line); border-radius:.7rem; cursor:pointer; background:#fff; transition:border-color .15s, background .15s; }
 .sbp-cp-modo:hover { border-color:#c9c2f2; }
 .sbp-cp-modo { position:relative; }
-.sbp-cp-modo.is-on, .sbp-cp-modo:has(input:checked) { border-color:var(--sbp-brand); background:var(--sbp-chip); box-shadow:0 0 0 3px rgba(88,58,255,.10); }
+.sbp-cp-modo.is-on, .sbp-cp-modo:has(input:checked) { border-color:var(--sbp-brand); background:rgba(88,58,255,.12); box-shadow:0 0 0 3px rgba(88,58,255,.14); }
 .sbp-cp-modo::after { content:"\f00c"; font-family:"Font Awesome 7 Free","Font Awesome 5 Free","Font Awesome 6 Free"; font-weight:900; position:absolute; top:.45rem; right:.5rem; width:18px; height:18px; border-radius:50%;
                       display:grid; place-items:center; font-size:.55rem; color:#fff; background:var(--sbp-brand); opacity:0; transform:scale(.6); transition:opacity .15s, transform .15s; }
 .sbp-cp-modo.is-on::after, .sbp-cp-modo:has(input:checked)::after { opacity:1; transform:scale(1); }
