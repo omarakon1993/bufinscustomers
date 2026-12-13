@@ -32,6 +32,7 @@ namespace bufinscustomers.Helpers
         public static readonly List<DocumentoInforme> Todos = new List<DocumentoInforme>
         {
             new DocumentoInforme { Clave = "hist-precios", BibliotecaClave = "informe-hist-precios", Archivo = "Informes/Informe_HistPrecios_vs_Excel.html", Permiso = "INFORMES_HIST_PRECIOS", Titulo = "Informe histórico de precios" },
+            new DocumentoInforme { Clave = "cajas", BibliotecaClave = "informe-cajas", Archivo = "Informes/Informe_Cajas.html", Permiso = "INFORMES_CAJAS", Titulo = "Informe de cajas" },
             new DocumentoInforme { Clave = "indicadores", BibliotecaClave = "informe-indicadores", Archivo = "Informes/Informe_Indicadores.html", Permiso = "INFORMES_INDICADORES", Titulo = "Informe de indicadores" },
             new DocumentoInforme { Clave = "lineas-negocio", BibliotecaClave = "informe-lineas-negocio", Archivo = "Informes/Informe_LineasNegocio.html", Permiso = "INFORMES_LINEAS_NEGOCIO", Titulo = "Rentabilidad por línea de negocio" },
             new DocumentoInforme { Clave = "pyg", BibliotecaClave = "informe-pyg", Archivo = "Informes/Informe_PYG.html", Permiso = "", Titulo = "Estado de resultados (PYG)" },

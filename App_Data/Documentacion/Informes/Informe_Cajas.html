@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe de cajas (Churido &amp; Ucrania)</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--ink:#1c1738;--ink2:#5b5678;--line:#e3e0f1;--brand:#583aff;--chip:#efecff;--ok:#15803d;--warn:#a16207;--mid:#c2410c;--bad:#b91c1c;--grad:linear-gradient(90deg,#6366F1 0%,#3B82F6 35%,#06B6D4 70%,#01E1D7 100%)}
+@media (prefers-color-scheme:dark){:root{--bg:#120a2b;--card:#1a1240;--ink:#efecff;--ink2:#a9a3cc;--line:#2d2460;--brand:#8f7bff;--chip:#271d5c;--ok:#3ddc97;--warn:#fbbf24;--mid:#fb923c;--bad:#ff7a6b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI",system-ui,sans-serif}
+header{background:var(--grad);color:#fff;padding:34px 18px 28px}.w{max-width:1040px;margin:0 auto;padding:0 18px}
+header h1{margin:0 0 6px;font-size:27px}header p{margin:0;opacity:.95;max-width:720px}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}nav .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--ink2);font-size:13px;padding:5px 10px;border-radius:999px}nav a:hover{background:var(--chip);color:var(--ink)}
+section{margin:34px 0}h2{font-size:21px;margin:0 0 6px}h3{font-size:16px;margin:20px 0 8px;color:var(--brand)}
+.lead{color:var(--ink2);margin:0 0 12px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.g2{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:760px){.g2{grid-template-columns:1fr}}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--grad);color:#fff;text-align:left;padding:8px 10px;white-space:nowrap}td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.n{font-weight:700;white-space:nowrap}td.f{font-family:Consolas,monospace;font-size:12.5px}td.r{color:var(--ink2);font-size:12.5px}
+figure{margin:12px 0}figure img{width:100%;border:1px solid var(--line);border-radius:12px;display:block}figcaption{font-size:12.5px;color:var(--ink2);margin-top:5px}
+.note{border-left:4px solid #d97706;background:var(--card);padding:10px 14px;border-radius:8px;color:var(--ink2)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.dot.v{background:#16a34a}.dot.a{background:#eab308}.dot.o{background:#f97316}.dot.r{background:#dc2626}.dot.gr{background:#94a3b8}
+.ficha{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:10px 0}.ficha h4{margin:0 0 4px;font-size:15px}.ficha .fam{font-size:11px;color:var(--brand);font-weight:700;margin-left:8px;text-transform:uppercase}
+.ficha p{margin:4px 0;color:var(--ink2);font-size:13.5px}.regla{border-left:3px solid var(--brand);padding-left:10px;color:var(--ink)!important}
+code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:12.5px}ul{padding-left:20px;color:var(--ink2)}li{margin:3px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700}
+</style></head><body>
+<header><div class="w"><h1>Informe de cajas (Churido &amp; Ucrania)</h1><p>Qué es, de dónde salen las cajas, cómo se calcula el precio por caja y las variaciones, y cómo cargar los datos.</p></div></header>
+<nav><div class="w"><a href="#para">Para qué sirve</a><a href="#pantalla">La pantalla</a><a href="#datos">De dónde salen los datos</a><a href="#calculo">Cómo se calcula</a><a href="#carga">Cargar los datos</a><a href="#exportar">Exportar</a><a href="#secciones">Secciones</a><a href="#faq">Preguntas frecuentes</a></div></nav>
+<main class="w">
+<section id="para"><h2>1. Para qué sirve</h2>
+<p class="lead">Responde: <b>¿cuántas cajas se exportan, de qué tipo, a qué precio por caja y cuánto ingreso generan?, ¿cómo va el año frente al anterior?</b> Es un informe personalizado, disponible solo para <b>Churido y Ucrania</b>, que reemplaza el Excel «Informe de cajas».</p>
+<div class="g2"><div class="card"><b>Para el gerente</b><ul><li>Cajas, precio por caja e ingreso del periodo, con su variación contra el mismo periodo del año anterior.</li><li>Qué tipo de caja lidera y cuánto pesa en la mezcla.</li><li>Cómo va el año en curso frente al mismo corte del año anterior.</li></ul></div>
+<div class="card"><b>Para el analista</b><ul><li>Tablas de cajas, precios (con la TRM) e ingresos por tipo y por periodo.</li><li>Variación de cajas, precio e ingresos por tipo.</li><li>Exportación a Excel con gráficos, PDF, imagen y correo.</li></ul></div></div></section>
+
+<section id="pantalla"><h2>2. La pantalla</h2>
+<p class="lead">Se elige la empresa (Churido o Ucrania), el escenario, los <b>tipos de caja</b> y un <b>rango de meses</b> con los atajos de siempre (todo, año en curso, año anterior, últimos 12 meses, mes actual, mes anterior). «Ver por» agrupa por <b>mes, semestre o año</b> y «Moneda» muestra los valores en <b>USD o COP</b>. También se puede elegir la paleta de colores del informe.</p>
+<div class="tw"><table><tr><th>Bloque</th><th>Qué muestra</th></tr>
+<tr><td><b>Indicadores clave</b></td><td>Cajas de 20 kg, precio por caja e ingreso del rango (con su variación), acumulado del año contra el mismo corte del año anterior y el tipo de caja con más cajas.</td></tr>
+<tr><td><b>Cajas por tipo</b></td><td>Cajas de 20 kg por periodo y tipo, y la estacionalidad (una línea por año).</td></tr>
+<tr><td><b>Mezcla de tipos</b></td><td>Barras apiladas con la participación de cada tipo en las cajas.</td></tr>
+<tr><td><b>Precio por caja</b></td><td>Evolución del precio por tipo y del precio promedio total (línea punteada).</td></tr>
+<tr><td><b>Tablas de cajas, precios e ingresos</b></td><td>Una tabla por cada medida, por tipo y periodo; la de precios lleva además la fila de TRM.</td></tr>
+<tr><td><b>Variación</b></td><td>Variación porcentual de cajas, precio e ingresos por tipo contra el mismo periodo del año anterior.</td></tr></table></div></section>
+
+<section id="datos"><h2>3. De dónde salen los datos</h2>
+<p class="lead">De la hoja de cargue <code>Z_Cajas_Churido</code>, que se guarda en la tabla <code>Ini_Cajas_Churido</code>. No usa las tablas del modelo, por eso no lleva la cápsula «Información modelo Bufins»: <b>hay datos en cuanto se cargan</b>.</p>
+<ul><li>Cada fila es un <b>tipo de caja</b> en un <b>año y mes</b> (por ejemplo «FT», «FT Euro», «FT USA», «No FT»).</li>
+<li>Columnas: <code>TipoCaja</code>, <code>Año</code>, <code>Mes</code>, <code>CajasUnd</code>, <code>Cajas20Kg</code>, <code>ValorCajas</code> (en COP) y <code>TrmPromMes</code>.</li>
+<li>El primer cargue (2020 a 2026) salió de la hoja «Base» del Excel original. En ese Excel «Antojo» corresponde a Churido.</li>
+<li>Si un mismo tipo, año y mes aparece en varias filas, el informe las <b>suma</b>.</li></ul></section>
+
+<section id="calculo"><h2>4. Cómo se calcula</h2>
+<div class="tw"><table><tr><th>Concepto</th><th>Cómo se obtiene</th></tr>
+<tr><td>Cajas</td><td>Suma de <code>Cajas20Kg</code> (cajas equivalentes de 20 kg).</td></tr>
+<tr><td>Ingreso en COP</td><td>Suma de <code>ValorCajas</code>.</td></tr>
+<tr><td>Ingreso en USD</td><td><code>ValorCajas</code> dividido por la <code>TrmPromMes</code> de la fila.</td></tr>
+<tr><td>Precio por caja</td><td>Ingreso dividido por las cajas de 20 kg: <b>ponderado por cajas</b>, no un promedio simple de precios. Es el mismo criterio de la hoja «Precio Prom Pond» del Excel, y por eso en rangos largos puede diferir de las tablas dinámicas simples de la hoja «Reporte».</td></tr>
+<tr><td>Participación</td><td>Cajas del tipo dividido por las cajas de todos los tipos del periodo.</td></tr>
+<tr><td>Variación</td><td>Contra el <b>mismo periodo del año anterior</b>: si se elige un rango parcial, se compara contra esos mismos meses. Sin datos comparables no se muestra variación.</td></tr>
+<tr><td>Acumulado del año</td><td>De enero al último mes del rango, contra el mismo corte del año anterior (la «Variación a Oct» del Excel).</td></tr>
+<tr><td>Fila sin TRM</td><td>En USD cuenta en las cajas, pero no en el precio ni en el ingreso, y el informe lo avisa.</td></tr></table></div>
+<p class="note" style="margin-top:12px">La moneda se calcula en el servidor, así que el Excel y el correo muestran exactamente las mismas cifras que la pantalla.</p></section>
+
+<section id="carga"><h2>5. Cargar los datos</h2>
+<ol><li>Descargue la plantilla de la hoja <b>Z_Cajas_Churido</b> desde el Cargue de Excel (solo la ven Churido y Ucrania).</li>
+<li>Diligencie una fila por tipo de caja y mes, con las columnas de la sección 3, y cárguela como cualquier otra hoja: se valida y se confirma en dos pasos.</li>
+<li>Como en los demás cargues, el cargue de un año reemplaza lo que ya había de ese año y no se permite dejar un año vacío.</li></ol></section>
+
+<section id="exportar"><h2>6. Exportar</h2>
+<p class="lead">Botón <b>Exportar</b>, igual que en los demás informes, con el logo de la empresa y la paleta elegida:</p>
+<ul><li><b>Excel:</b> hojas «Cajas 20 kg», «Precio por caja» (con la TRM), «Ingresos», «Variación %», «Estacionalidad» y «Detalle mensual»; las cinco primeras con gráfico nativo.</li>
+<li><b>PDF</b> y <b>copiar como imagen</b>, con las secciones expandidas.</li>
+<li><b>Enviar por correo</b>, con el Excel y el PDF adjuntos; el envío queda en la auditoría.</li></ul></section>
+
+<section id="secciones"><h2>7. Secciones del informe</h2>
+<p class="lead">Cada parte del informe es una <b>sección</b> con su título. Haga clic en el título —o en su botón de la barra «Secciones», arriba de los resultados— para <b>colapsarla o expandirla</b>. <b>Lo que está expandido es lo que se exporta</b>: el PDF, la imagen y el Excel llevan solo esas secciones, y el correo adjunta ese mismo Excel y PDF.</p>
+<p>Las secciones, en su orden: <b>Indicadores clave</b>, <b>Cajas por tipo y lo más relevante</b>, <b>Mezcla y estacionalidad</b>, <b>Precio promedio por caja</b>, <b>Cajas de 20 kg por tipo</b>, <b>Precio promedio por caja por tipo</b>, <b>Ingreso por tipo de caja</b> y <b>Variación frente al mismo periodo del año anterior</b>. El Excel lleva solo las hojas de las secciones expandidas.</p></section>
+
+<section id="faq"><h2>8. Preguntas frecuentes</h2>
+<details><summary>No veo la opción en el menú</summary><p>Solo existe para Churido y Ucrania, y cada usuario necesita el permiso «Informe de cajas» en Permisos.</p></details>
+<details><summary>No hay datos</summary><p>Cargue la hoja <b>Z_Cajas_Churido</b> de la empresa y escenario elegidos.</p></details>
+<details><summary>¿Por qué el precio no coincide con el Excel?</summary><p>El informe pondera el precio por las cajas (ingreso dividido por cajas). Las tablas dinámicas del Excel promedian precios de forma simple; la hoja «Precio Prom Pond» sí usa el mismo criterio.</p></details>
+<details><summary>¿Por qué falta el precio en un mes en USD?</summary><p>Porque esa fila no tiene TRM. Sus cajas se cuentan, pero no puede convertirse a dólares.</p></details>
+<details><summary>¿Por qué no hay variación?</summary><p>Porque el mismo periodo del año anterior no tiene datos para comparar.</p></details>
+<details><summary>¿Usa IA o presupuesto?</summary><p>No. Las cifras salen solo de la hoja cargada y se comparan contra el mismo periodo del año anterior.</p></details></section>
+</main>
+</body></html>

@@ -31,6 +31,7 @@ Views are organized by **functional area**, not by controller name. Controllers 
 | InformeFlujoCajaController, InformeFlujoEfectivoController (hijos de InformeFlujoBaseController) | `~/Views/Informes/InformeFlujo.cshtml` (una sola vista, `ViewBag.Tipo`) |
 | InformeIndicadoresController | `~/Views/Informes/InformeIndicadores.cshtml` |
 | InformeHistPreciosController | `~/Views/Informes/InformeHistPrecios.cshtml` |
+| InformeCajasController | `~/Views/Informes/InformeCajas.cshtml` |
 | InformeLineasNegocioController | `~/Views/Informes/InformeLineasNegocio.cshtml` |
 | InformeGerenciaMensualController | `~/Views/Informes/InformeGerenciaMensual.cshtml` |
 | ComentariosGestionController | (sin vista propia: lo consume la tarjeta compartida `~/Views/Shared/_ComentariosGestion.cshtml`) |
@@ -75,6 +76,7 @@ When creating new controllers, use explicit view paths with `~/Views/{area}/{vie
 - **InformeFlujoCajaController / InformeFlujoEfectivoController** - Heredan todos los endpoints de `InformeFlujoBaseController` (`FiltrosFlujo`); solo fijan tipo, nombre, función de IA y prompt. Detalle en `docs-claude/informes/Flujos.md`
 - **InformeIndicadoresController** - 27 indicadores con semáforo (`[ValidarSesion]`, hereda `BaseController`, `FiltrosIndicadores`). Detalle en `docs-claude/informes/Indicadores.md`
 - **InformeHistPreciosController** - Informe PERSONALIZADO Churido & Ucrania (`[ValidarSesion][RequierePermiso("INFORMES_HIST_PRECIOS")]`). Detalle en `docs-claude/informes/HistPrecios.md`
+- **InformeCajasController** - Informe PERSONALIZADO Churido & Ucrania (`[ValidarSesion][RequierePermiso("INFORMES_CAJAS")]`): cajas de 20 kg, precio ponderado e ingresos por tipo de caja (USD/COP). Detalle en `.claude/notas/informes.md` (sección «Informe de cajas»). Endpoints: `Index`, `ObtenerOpciones`, `ConsultarReporte`, `ExportarExcel`, `EnviarPorCorreo`.
 - **InformeLineasNegocioController** - Rentabilidad por línea de negocio (`[ValidarSesion][RequierePermiso("INFORMES_LINEAS_NEGOCIO")]`, lee `ModeloLineasNegocio`). Detalle en `docs-claude/informes/LineasNegocio.md`
 - **InformeGerenciaMensualController** - Informe mensual de gerencia: el cierre de UN mes en un documento (`[ValidarSesion][RequierePermiso("INFORMES_GERENCIA_MENSUAL")]`). Detalle en `docs-claude/informes/GerenciaMensual.md`
 - **ComentariosGestionController** - Comentarios de gestión de los informes (tarjeta compartida; `[ValidarSesion]`, acceso por `EmpresaAccesoHelper`). Ver `docs-claude/modulos/ComentariosGestion.md`

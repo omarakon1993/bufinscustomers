@@ -85,6 +85,12 @@ namespace bufinscustomers.Helpers
                 TituloEn = "Price history report", DescripcionEn = "Custom report for Churido and Ucrania: where the prices come from, how it compares with the Excel file and how the variations are calculated.", MenuEn = "Reports → Price history (custom)",
                 EsDeMenu = true, Menu = "Informes → Histórico de precios (personalizado)", Actualizado = new DateTime(2026, 10, 27) },
 
+            new DocumentoBiblioteca { Clave = "informe-cajas", Ruta = Informes + "Informe_Cajas.html", Categoria = "informes",
+                Titulo = "Informe de cajas (Churido & Ucrania)",
+                Descripcion = "Informe personalizado para Churido y Ucrania: de dónde salen las cajas, cómo se calcula el precio por caja y las variaciones, y cómo cargar los datos.",
+                TituloEn = "Boxes report (Churido & Ucrania)", DescripcionEn = "Custom report for Churido and Ucrania: where the boxes come from, how the price per box and the variations are calculated, and how to load the data.", MenuEn = "Reports → Boxes (custom)",
+                EsDeMenu = true, Menu = "Informes → Informe de cajas (personalizado)", Actualizado = new DateTime(2026, 12, 13) },
+
             new DocumentoBiblioteca { Clave = "informe-lineas-negocio", Ruta = Informes + "Informe_LineasNegocio.html", Categoria = "informes",
                 Titulo = "Rentabilidad por línea de negocio",
                 Descripcion = "Qué es, de dónde salen las cifras por línea, cómo se calcula cada concepto y cómo se valida contra el Estado de resultados.",

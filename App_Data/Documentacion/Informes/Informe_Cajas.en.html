@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boxes report (Churido &amp; Ucrania)</title>
+<style>
+:root{--bg:#f6f5fb;--card:#fff;--ink:#1c1738;--ink2:#5b5678;--line:#e3e0f1;--brand:#583aff;--chip:#efecff;--ok:#15803d;--warn:#a16207;--mid:#c2410c;--bad:#b91c1c;--grad:linear-gradient(90deg,#6366F1 0%,#3B82F6 35%,#06B6D4 70%,#01E1D7 100%)}
+@media (prefers-color-scheme:dark){:root{--bg:#120a2b;--card:#1a1240;--ink:#efecff;--ink2:#a9a3cc;--line:#2d2460;--brand:#8f7bff;--chip:#271d5c;--ok:#3ddc97;--warn:#fbbf24;--mid:#fb923c;--bad:#ff7a6b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI",system-ui,sans-serif}
+header{background:var(--grad);color:#fff;padding:34px 18px 28px}.w{max-width:1040px;margin:0 auto;padding:0 18px}
+header h1{margin:0 0 6px;font-size:27px}header p{margin:0;opacity:.95;max-width:720px}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}nav .w{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--ink2);font-size:13px;padding:5px 10px;border-radius:999px}nav a:hover{background:var(--chip);color:var(--ink)}
+section{margin:34px 0}h2{font-size:21px;margin:0 0 6px}h3{font-size:16px;margin:20px 0 8px;color:var(--brand)}
+.lead{color:var(--ink2);margin:0 0 12px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.g2{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:760px){.g2{grid-template-columns:1fr}}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--grad);color:#fff;text-align:left;padding:8px 10px;white-space:nowrap}td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+td.n{font-weight:700;white-space:nowrap}td.f{font-family:Consolas,monospace;font-size:12.5px}td.r{color:var(--ink2);font-size:12.5px}
+figure{margin:12px 0}figure img{width:100%;border:1px solid var(--line);border-radius:12px;display:block}figcaption{font-size:12.5px;color:var(--ink2);margin-top:5px}
+.note{border-left:4px solid #d97706;background:var(--card);padding:10px 14px;border-radius:8px;color:var(--ink2)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.dot.v{background:#16a34a}.dot.a{background:#eab308}.dot.o{background:#f97316}.dot.r{background:#dc2626}.dot.gr{background:#94a3b8}
+.ficha{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:10px 0}.ficha h4{margin:0 0 4px;font-size:15px}.ficha .fam{font-size:11px;color:var(--brand);font-weight:700;margin-left:8px;text-transform:uppercase}
+.ficha p{margin:4px 0;color:var(--ink2);font-size:13.5px}.regla{border-left:3px solid var(--brand);padding-left:10px;color:var(--ink)!important}
+code{background:var(--chip);padding:1px 6px;border-radius:6px;font-size:12.5px}ul{padding-left:20px;color:var(--ink2)}li{margin:3px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:8px 0}summary{cursor:pointer;font-weight:700}
+</style></head><body>
+<header><div class="w"><h1>Boxes report (Churido &amp; Ucrania)</h1><p>What it is, where the boxes come from, how the price per box and the variations are calculated, and how to load the data.</p></div></header>
+<nav><div class="w"><a href="#para">Purpose</a><a href="#pantalla">The screen</a><a href="#datos">Data source</a><a href="#calculo">How it is calculated</a><a href="#carga">Loading data</a><a href="#exportar">Export</a><a href="#secciones">Sections</a><a href="#faq">FAQ</a></div></nav>
+<main class="w">
+<section id="para"><h2>1. Purpose</h2>
+<p class="lead">It answers: <b>how many boxes are exported, of which type, at what price per box and how much revenue do they generate? How is the year doing against the previous one?</b> It is a custom report available only to <b>Churido and Ucrania</b>, replacing the "Informe de cajas" Excel file.</p>
+<div class="g2"><div class="card"><b>For the manager</b><ul><li>Boxes, price per box and revenue for the period, with the variation against the same period of the previous year.</li><li>Which box type leads and its weight in the mix.</li><li>How the current year compares with the same cut-off of the previous year.</li></ul></div>
+<div class="card"><b>For the analyst</b><ul><li>Tables of boxes, prices (with the exchange rate) and revenue by type and period.</li><li>Variation of boxes, price and revenue by type.</li><li>Export to Excel with charts, PDF, image and email.</li></ul></div></div></section>
+
+<section id="pantalla"><h2>2. The screen</h2>
+<p class="lead">Choose the company (Churido or Ucrania), the scenario, the <b>box types</b> and a <b>month range</b> with the usual shortcuts (all, current year, previous year, last 12 months, current month, previous month). "View by" groups by <b>month, semester or year</b> and "Currency" shows values in <b>USD or COP</b>. You can also pick the report color palette.</p>
+<div class="tw"><table><tr><th>Block</th><th>What it shows</th></tr>
+<tr><td><b>Key indicators</b></td><td>20 kg boxes, price per box and revenue for the range (with variation), year-to-date against the same cut-off of the previous year, and the box type with the most boxes.</td></tr>
+<tr><td><b>Boxes by type</b></td><td>20 kg boxes by period and type, and seasonality (one line per year).</td></tr>
+<tr><td><b>Type mix</b></td><td>Stacked bars with each type's share of the boxes.</td></tr>
+<tr><td><b>Price per box</b></td><td>Price evolution by type and the overall average price (dashed line).</td></tr>
+<tr><td><b>Boxes, prices and revenue tables</b></td><td>One table per measure, by type and period; the price table also carries the exchange-rate row.</td></tr>
+<tr><td><b>Variation</b></td><td>Percentage variation of boxes, price and revenue by type against the same period of the previous year.</td></tr></table></div></section>
+
+<section id="datos"><h2>3. Data source</h2>
+<p class="lead">From the upload sheet <code>Z_Cajas_Churido</code>, stored in the table <code>Ini_Cajas_Churido</code>. It does not use the model tables, so it has no "Bufins model information" tag: <b>data is available as soon as it is loaded</b>.</p>
+<ul><li>Each row is a <b>box type</b> in a <b>year and month</b> (for example "FT", "FT Euro", "FT USA", "No FT").</li>
+<li>Columns: <code>TipoCaja</code>, <code>Año</code>, <code>Mes</code>, <code>CajasUnd</code>, <code>Cajas20Kg</code>, <code>ValorCajas</code> (in COP) and <code>TrmPromMes</code>.</li>
+<li>The first load (2020 to 2026) came from the "Base" sheet of the original Excel file. In that file "Antojo" corresponds to Churido.</li>
+<li>If the same type, year and month appears in several rows, the report <b>adds them up</b>.</li></ul></section>
+
+<section id="calculo"><h2>4. How it is calculated</h2>
+<div class="tw"><table><tr><th>Concept</th><th>How it is obtained</th></tr>
+<tr><td>Boxes</td><td>Sum of <code>Cajas20Kg</code> (20 kg equivalent boxes).</td></tr>
+<tr><td>Revenue in COP</td><td>Sum of <code>ValorCajas</code>.</td></tr>
+<tr><td>Revenue in USD</td><td><code>ValorCajas</code> divided by the row's <code>TrmPromMes</code>.</td></tr>
+<tr><td>Price per box</td><td>Revenue divided by 20 kg boxes: <b>weighted by boxes</b>, not a simple average of prices. It is the same criterion as the "Precio Prom Pond" sheet of the Excel file, so over long ranges it can differ from the simple pivot tables of the "Reporte" sheet.</td></tr>
+<tr><td>Share</td><td>Boxes of the type divided by the boxes of all types in the period.</td></tr>
+<tr><td>Variation</td><td>Against the <b>same period of the previous year</b>: with a partial range, the same months are compared. Without comparable data no variation is shown.</td></tr>
+<tr><td>Year to date</td><td>From January to the last month of the range, against the same cut-off of the previous year (the Excel "Variación a Oct").</td></tr>
+<tr><td>Row without exchange rate</td><td>In USD it counts in the boxes, but not in the price or revenue, and the report warns about it.</td></tr></table></div>
+<p class="note" style="margin-top:12px">The currency is calculated on the server, so Excel and email show exactly the same figures as the screen.</p></section>
+
+<section id="carga"><h2>5. Loading data</h2>
+<ol><li>Download the <b>Z_Cajas_Churido</b> sheet template from the Excel upload (only Churido and Ucrania see it).</li>
+<li>Fill one row per box type and month with the columns in section 3 and upload it like any other sheet: it is validated and confirmed in two steps.</li>
+<li>As with other uploads, uploading a year replaces what that year already had, and leaving a year empty is not allowed.</li></ol></section>
+
+<section id="exportar"><h2>6. Export</h2>
+<p class="lead"><b>Export</b> button, like the other reports, with the company logo and the chosen palette:</p>
+<ul><li><b>Excel:</b> sheets "Cajas 20 kg", "Precio por caja" (with the exchange rate), "Ingresos", "Variación %", "Estacionalidad" and "Detalle mensual"; the first five with a native chart.</li>
+<li><b>PDF</b> and <b>copy as image</b>, with the expanded sections.</li>
+<li><b>Send by email</b>, with the Excel and PDF attached; the send is audited.</li></ul></section>
+
+<section id="secciones"><h2>7. Report sections</h2>
+<p class="lead">Each part of the report is a <b>section</b> with its title. Click the title —or its button in the "Sections" bar above the results— to <b>collapse or expand</b> it. <b>What is expanded is what gets exported</b>: the PDF, the image and the Excel carry only those sections, and the email attaches that same Excel and PDF.</p>
+<p>The sections, in order: <b>Key indicators</b>, <b>Boxes by type and highlights</b>, <b>Mix and seasonality</b>, <b>Average price per box</b>, <b>20 kg boxes by type</b>, <b>Average price per box by type</b>, <b>Revenue by box type</b> and <b>Variation vs. the same period of the previous year</b>. The Excel carries only the sheets of the expanded sections.</p></section>
+
+<section id="faq"><h2>8. FAQ</h2>
+<details><summary>I do not see the option in the menu</summary><p>It exists only for Churido and Ucrania, and each user needs the "Informe de cajas" permission in Permissions.</p></details>
+<details><summary>There is no data</summary><p>Upload the <b>Z_Cajas_Churido</b> sheet for the chosen company and scenario.</p></details>
+<details><summary>Why does the price not match the Excel file?</summary><p>The report weights the price by boxes (revenue divided by boxes). The Excel pivot tables average prices simply; the "Precio Prom Pond" sheet does use the same criterion.</p></details>
+<details><summary>Why is the price missing for a month in USD?</summary><p>Because that row has no exchange rate. Its boxes are counted, but it cannot be converted to dollars.</p></details>
+<details><summary>Why is there no variation?</summary><p>Because the same period of the previous year has no data to compare against.</p></details>
+<details><summary>Does it use AI or a budget?</summary><p>No. Figures come only from the loaded sheet and are compared against the same period of the previous year.</p></details></section>
+</main>
+</body></html>

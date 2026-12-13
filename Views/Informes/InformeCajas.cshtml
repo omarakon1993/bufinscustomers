@@ -1,0 +1,1455 @@
+@using System.Web
+@using bufinscustomers.Models
+@{
+    ViewBag.Title = Resources.Strings.CJ_PageTitle;
+    var empresas = ViewBag.Empresas as List<Empresas> ?? new List<Empresas>();
+    var culturaJs = System.Globalization.CultureInfo.CurrentUICulture.Name;
+
+    // Textos que usa el JS (nunca hardcodeados en el script): se inyectan como un solo objeto.
+    var textos = new Dictionary<string, string>
+    {
+        { "errorServidor", Resources.Strings.CJ_ErrorServidor },
+        { "seleccioneEmpresa", Resources.Strings.CJ_SeleccioneEmpresa },
+        { "sinMesesDatos", Resources.Strings.CJ_SinMesesDatos },
+        { "elegirTipos", Resources.Strings.CJ_ElegirTipos },
+        { "tipoTriggerTodosFmt", Resources.Strings.CJ_TiposTriggerTodosFmt },
+        { "tipoTriggerFmt", Resources.Strings.CJ_TiposTriggerFmt },
+        { "tiposSeleccionadosFmt", Resources.Strings.CJ_TiposSeleccionadosFmt },
+        { "rangoTooltipFmt", Resources.Strings.Rango_TooltipFmt },
+        { "rangoSinDatosFmt", Resources.Strings.Rango_SinDatosFmt },
+        { "badgeMes", Resources.Strings.CJ_BadgeMes },
+        { "badgeMeses", Resources.Strings.CJ_BadgeMeses },
+        { "seleccioneTipos", Resources.Strings.CJ_SeleccioneTipos },
+        { "kpiCajas", Resources.Strings.CJ_KpiCajas },
+        { "kpiPrecio", Resources.Strings.CJ_KpiPrecio },
+        { "kpiIngreso", Resources.Strings.CJ_KpiIngreso },
+        { "kpiAcumuladoFmt", Resources.Strings.CJ_KpiAcumuladoFmt },
+        { "kpiLider", Resources.Strings.CJ_KpiLider },
+        { "liderSubFmt", Resources.Strings.CJ_LiderSubFmt },
+        { "hastaMesFmt", Resources.Strings.CJ_HastaMesFmt },
+        { "vsFmt", Resources.Strings.CJ_VsFmt },
+        { "enFmt", Resources.Strings.CJ_EnFmt },
+        { "sinComparable", Resources.Strings.CJ_SinComparable },
+        { "chipRangoFmt", Resources.Strings.CJ_ChipRangoFmt },
+        { "chipTiposFmt", Resources.Strings.CJ_ChipTiposFmt },
+        { "relevanteSubFmt", Resources.Strings.CJ_RelevanteSubFmt },
+        { "relevanteCajasSubFmt", Resources.Strings.CJ_RelevanteCajasSubFmt },
+        { "totalGeneral", Resources.Strings.CJ_TotalGeneral },
+        { "colTipo", Resources.Strings.CJ_ColTipo },
+        { "colTotalRango", Resources.Strings.CJ_ColTotalRango },
+        { "colParticipacion", Resources.Strings.CJ_ColParticipacion },
+        { "colPromedio", Resources.Strings.CJ_ColPromedio },
+        { "colTrm", Resources.Strings.CJ_ColTrm },
+        { "variacion", Resources.Strings.CJ_ColVariacion },
+        { "notaSinComparable", Resources.Strings.CJ_NotaSinComparable },
+        { "notaAnioParcialFmt", Resources.Strings.CJ_NotaAnioParcialFmt },
+        { "notaSinTrm", Resources.Strings.CJ_NotaSinTrm },
+        { "periodoSemestreFmt", Resources.Strings.CJ_PeriodoSemestreFmt },
+        { "agr_Anio", Resources.Strings.CJ_Agrupar_Anio },
+        { "agr_Semestre", Resources.Strings.CJ_Agrupar_Semestre },
+        { "agr_Mes", Resources.Strings.CJ_Agrupar_Mes },
+        { "tablaCajasTitulo", Resources.Strings.CJ_TablaCajasTitulo },
+        { "tablaPreciosTitulo", Resources.Strings.CJ_TablaPreciosTitulo },
+        { "tablaIngresosTitulo", Resources.Strings.CJ_TablaIngresosTitulo },
+        { "varCajasTitulo", Resources.Strings.CJ_VarCajasTitulo },
+        { "varPrecioTitulo", Resources.Strings.CJ_VarPrecioTitulo },
+        { "varIngresoTitulo", Resources.Strings.CJ_VarIngresoTitulo },
+        { "graficoCajasTitulo", Resources.Strings.CJ_GraficoCajasTitulo },
+        { "mezclaTitulo", Resources.Strings.CJ_MezclaTitulo },
+        { "estacionalidadTitulo", Resources.Strings.CJ_EstacionalidadTitulo },
+        { "graficoPrecioTitulo", Resources.Strings.CJ_GraficoPrecioTitulo },
+        { "varPrecioChartTitulo", Resources.Strings.CJ_VarPrecioChartTitulo },
+        { "unidadCajas", Resources.Strings.CJ_UnidadCajas },
+        { "unidadPrecioFmt", Resources.Strings.CJ_UnidadPrecioFmt },
+        { "unidadIngresoFmt", Resources.Strings.CJ_UnidadIngresoFmt },
+        { "pdfConfidencial", Resources.Strings.CJ_PdfConfidencial },
+        { "pdfPaginaFmt", Resources.Strings.CJ_PdfPaginaFmt },
+        { "pageTitle", Resources.Strings.CJ_PageTitle },
+        { "tag", Resources.Strings.Common_InformePersonalizadoTag },
+        { "correoValDestino", Resources.Strings.RevisarCargue_Correo_ValDestino },
+        { "correoValMaximo", Resources.Strings.RevisarCargue_Correo_ValMaximo },
+        { "correoEnviando", Resources.Strings.RevisarCargue_Correo_Enviando },
+        { "correoError", Resources.Strings.Common_ExpCorreo_Error },
+        { "correoExitoTitulo", Resources.Strings.Modelo_Correo_ExitoTitulo },
+        { "aceptar", Resources.Strings.Common_Aceptar },
+        { "expGenerando", Resources.Strings.Common_Exp_Generando },
+        { "expListo", Resources.Strings.Common_Exp_Listo },
+        { "expImagenCopiada", Resources.Strings.Common_Exp_ImagenCopiada },
+        { "expImagenDescargada", Resources.Strings.Common_Exp_ImagenDescargada },
+        { "expErrorGenerar", Resources.Strings.Common_Exp_ErrorGenerar }
+    };
+    var jss = new JavaScriptSerializer();
+}
+
+<link href="~/Assets/css/bufins-components.css" rel="stylesheet" />
+<link href="~/Assets/css/informe-linea-tiempo.css" rel="stylesheet" />
+<link href="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/css/informe-pyg.css")" rel="stylesheet" />
+<link href="~/Assets/css/export-menu.css" rel="stylesheet" />
+<link href="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/css/informe-secciones.css")" rel="stylesheet" />
+<link href="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/css/empresa-logo.css")" rel="stylesheet" />
+<link href="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/css/tema-informe.css")" rel="stylesheet" />
+<link href="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/css/informe-cajas.css")" rel="stylesheet" />
+<link href="~/Assets/css/doc-visor.css" rel="stylesheet" />
+<link href="~/Assets/css/select2/select2.min.css" rel="stylesheet" />
+
+<div class="container-fluid px-4">
+<div class="lt-app">
+
+    <div class="powerbi-header">
+        <div class="powerbi-header-content">
+            <i class="fas fa-boxes-stacked powerbi-header-icon"></i>
+            <h1 class="powerbi-header-title">@Resources.Strings.CJ_PageTitle</h1>
+            @await Html.PartialAsync("_InformePersonalizadoTag")
+            @await Html.PartialAsync("_DocumentacionCapsula", new bufinscustomers.Models.DocCapsulaVM { Id = "cjDocBtn", Tooltip = Resources.Strings.CJ_DocumentacionTooltip, Clave = "cajas" })
+        </div>
+    </div>
+
+    @Html.AntiForgeryToken()
+
+    <div class="filter-card">
+        <div class="lt-section-title"><span>@Resources.Strings.Common_FiltrosConsulta</span></div>
+        <div class="lt-grid-quever">
+            <div class="lt-field">
+                <label class="lt-field-label" for="cjEmpresa">@Resources.Strings.Common_LabelEmpresa</label>
+                <select id="cjEmpresa" class="lt-field-select">
+                    @if (empresas.Count != 1) { <option value="">@Resources.Strings.Common_Seleccione</option> }
+                    @foreach (var e in empresas)
+                    {
+                        <option value="@e.Id">@e.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="lt-field">
+                <label class="lt-field-label" for="cjEscenario">@Resources.Strings.Common_LabelEscenario</label>
+                <select id="cjEscenario" class="lt-field-select">
+                    @if (ViewBag.Escenarios != null)
+                    {
+                        foreach (var esc in ViewBag.Escenarios)
+                        {
+                            <option value="@esc.Id">@esc.Nombre</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="lt-field">
+                @* Mismo selector que "Elegir variables" de Línea de Tiempo: campo compacto + modal claro + barra de chips *@
+                <label class="lt-field-label" for="cjTiposBtn">@Resources.Strings.CJ_LabelTipos</label>
+                <button type="button" id="cjTiposBtn" class="lt-ind-trigger vacio" disabled aria-haspopup="dialog" aria-expanded="false">
+                    <span class="ic"><i class="fas fa-layer-group"></i></span>
+                    <span class="txt">@Resources.Strings.CJ_ElegirTipos</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="lt-series-bar" id="cjTiposBar" style="display:none;">
+            <span class="cap">@Resources.Strings.CJ_TiposEnInforme</span>
+            <span id="cjTiposChips" style="display:contents;"></span>
+            <button type="button" class="lt-series-clear" id="cjTiposClear">@Resources.Strings.Common_Limpiar</button>
+        </div>
+
+        <div class="lt-section-title mt"><span>@Resources.Strings.CJ_SeccionPeriodo</span></div>
+        <div>
+            @* Mismas cápsulas y slider que Línea de Tiempo, por MESES (la cadencia de este informe): [Todo] | [años] | [meses relativos a hoy] | [Ver por] | [Moneda]. *@
+            <label class="lt-field-label">@Resources.Strings.LineaTiempo_LabelRango</label>
+            <div class="rango-atajos" id="cjAtajos">
+                <div class="rango-atajos-grupo">
+                    <button type="button" data-preset="todo">@Resources.Strings.Rango_Todo</button>
+                </div>
+                <div class="rango-atajos-grupo">
+                    <button type="button" data-preset="ytd">@Resources.Strings.Rango_AnioEnCurso</button>
+                    <button type="button" data-preset="anioAnt">@Resources.Strings.CJ_Atajo_AnioAnterior</button>
+                    <button type="button" data-preset="ult12">@Resources.Strings.CJ_Atajo_Ultimos12</button>
+                </div>
+                <div class="rango-atajos-grupo">
+                    <button type="button" data-preset="mesActual">@Resources.Strings.Rango_MesActual</button>
+                    <button type="button" data-preset="mesAnterior">@Resources.Strings.Rango_MesAnterior</button>
+                </div>
+                <div class="rango-atajos-grupo" id="cjVerPor" role="group" aria-label="@Resources.Strings.CJ_LabelVerPor">
+                    <span class="rango-atajos-cap">@Resources.Strings.CJ_LabelVerPor</span>
+                    <button type="button" data-modo="Mes" aria-pressed="false">@Resources.Strings.CJ_VerPor_Mes</button>
+                    <button type="button" data-modo="Semestre" aria-pressed="false">@Resources.Strings.CJ_VerPor_Semestre</button>
+                    <button type="button" class="active" data-modo="Anio" aria-pressed="true">@Resources.Strings.CJ_VerPor_Anio</button>
+                </div>
+                <div class="rango-atajos-grupo" id="cjMoneda" role="group" aria-label="@Resources.Strings.CJ_LabelMoneda">
+                    <span class="rango-atajos-cap">@Resources.Strings.CJ_LabelMoneda</span>
+                    <button type="button" class="active" data-moneda="USD" aria-pressed="true">USD</button>
+                    <button type="button" data-moneda="COP" aria-pressed="false">COP</button>
+                </div>
+            </div>
+            <div class="lt-range-card">
+                <div class="lt-range-head">
+                    <span class="lbl"><span id="cjRangoDesdeLbl">&mdash;</span><i class="fas fa-long-arrow-alt-right"></i><span id="cjRangoHastaLbl">&mdash;</span></span>
+                    <span class="lt-range-badge" id="cjRangoBadge">&mdash;</span>
+                </div>
+                <div class="lt-range-track disabled" id="cjRangoTrack">
+                    <div class="bg"></div>
+                    <div class="sel" id="cjRangoSel"></div>
+                    <div class="knob from" id="cjKnobFrom" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="@Resources.Strings.LineaTiempo_LabelRango"></div>
+                    <div class="knob to" id="cjKnobTo" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="@Resources.Strings.LineaTiempo_LabelRango"></div>
+                </div>
+                <div class="lt-range-years" id="cjRangoYears"></div>
+            </div>
+            <p class="lt-help">@Resources.Strings.CJ_VerPorHint</p>
+            <p class="lt-help" id="cjSinMeses" style="display:none;">@Resources.Strings.CJ_SinMesesDatos</p>
+        </div>
+
+        @await Html.PartialAsync("_TemaInformeSelector", "cjTema")
+
+        <div class="btn-group-actions">
+            <button type="button" id="btnConsultarCJ" class="btn btn-modern-gradient" disabled>
+                <i class="fas fa-arrow-right mr-1"></i>@Resources.Strings.LineaTiempo_BtnGenerar
+            </button>
+            <button type="button" id="btnLimpiarCJ" class="btn btn-modern-secondary">@Resources.Strings.Common_Limpiar</button>
+        </div>
+    </div>
+
+    <div id="cjEstadoInicial" class="lt-card lt-empty">
+        <div class="lt-empty-icon"><i class="fas fa-boxes-stacked"></i></div>
+        <h4>@Resources.Strings.CJ_EstadoInicialTitulo</h4>
+        <p>@Resources.Strings.CJ_EstadoInicialDesc</p>
+    </div>
+
+    <div id="cjSinDatos" class="lt-card lt-empty" style="display:none;">
+        <div class="lt-empty-icon"><i class="fas fa-inbox"></i></div>
+        <h4>@Resources.Strings.CJ_SinDatosTitulo</h4>
+        <p>@Resources.Strings.CJ_SinDatosDesc</p>
+    </div>
+
+    <div id="cjResultado" style="display:none;">
+        @* Barra de secciones: cada parte del informe se colapsa/expande (y lo expandido es lo que se exporta). Va arriba de la tarjeta de la empresa. *@
+        <div id="cjSecBarra"></div>
+
+        @* 1. Encabezado *@
+        <div class="lt-card" id="cjPanelResultado">
+            <div class="pyg2-letterhead">
+                <span class="pyg2-brand"><img class="bm-logo" src="~/Assets/img/Bufins_Wordmark_Purple.png" alt="Bufins" height="14"><span class="bm-sub">@Resources.Strings.CJ_Subtitulo</span></span>
+                <span class="fecha"><span>@Resources.Strings.CJ_GeneradoEl</span> <span id="cjFechaGenerado">&mdash;</span></span>
+            </div>
+            <div class="pyg2-head">
+                <div class="pyg2-head-l">
+                    <span class="emp-logo-plate" id="cjLogo" hidden><img alt="@Resources.Strings.Common_LogoEmpresaAlt"></span>
+                    <div class="emp-logo-texto">
+                    <h2 id="cjTituloEmpresa">&mdash;</h2>
+                    <div class="pyg2-chips">
+                        <span class="pyg2-chip primary"><i class="fas fa-calendar"></i><span id="cjChipRango">&mdash;</span></span>
+                        <span class="pyg2-chip" id="cjChipAgrupar">&mdash;</span>
+                        <span class="pyg2-chip" id="cjChipMoneda">&mdash;</span>
+                        <span class="pyg2-chip" id="cjChipTipos">&mdash;</span>
+                        <span class="pyg2-chip" id="cjChipEscenario">&mdash;</span>
+                    </div>
+                    </div>
+                </div>
+                <div class="pyg2-tools">
+                    @await Html.PartialAsync("_ExportMenu", new bufinscustomers.Models.ExportMenuVM
+                    {
+                        Id = "cjExp",
+                        BtnTooltip = Resources.Strings.CJ_Exp_BtnTooltip,
+                        ExcelDesc = Resources.Strings.CJ_Exp_ExcelDesc
+                    })
+                </div>
+            </div>
+        </div>
+        <form id="frmExportarExcelCJ" method="post" action="@Url.Action("ExportarExcel", "InformeCajas")">
+            @Html.AntiForgeryToken()
+            <div id="cjExpCampos"></div>@* lo llena el botón Excel con los filtros del reporte consultado *@
+        </form>
+
+        @* 2. KPIs *@
+        <div class="pyg2-section" id="cjSecKpis">
+            <div class="pyg2-section-title"><span class="t">@Resources.Strings.CJ_IndicadoresClave</span><span class="line"></span></div>
+            <div class="pyg2-kpis" id="cjKpiStrip"></div>
+        </div>
+
+        @* 3. Cajas por tipo + variación por tipo *@
+        <div class="pyg2-section sec-bloque-cab" id="cjSecCajasCab"><div class="pyg2-section-title"><span class="t">@Resources.Strings.Sec_CjCajas</span><span class="line"></span></div></div>
+        <div class="pyg2-analysis" id="cjSecCajas">
+            <div class="pyg2-card">
+                <div class="pyg2-card-head">
+                    <div>
+                        <div class="pyg2-card-title">@Resources.Strings.CJ_GraficoCajasTitulo</div>
+                        <div class="pyg2-card-sub">@Resources.Strings.CJ_UnidadCajas</div>
+                    </div>
+                    <button type="button" class="lt-tool-btn square on cj-btn-etq" data-chart="cajas" title="@Resources.Strings.LineaTiempo_Etiquetas" aria-label="@Resources.Strings.LineaTiempo_Etiquetas"><i class="fas fa-tag"></i></button>
+                </div>
+                <div class="cj-chart-lg"><canvas id="cjChartCajas"></canvas></div>
+            </div>
+            <div class="pyg2-card" style="gap:12px">
+                <div>
+                    <div class="pyg2-card-title"><i class="fas fa-bolt"></i>@Resources.Strings.CJ_RelevanteTitulo</div>
+                    <div class="pyg2-card-sub" id="cjRelevanteSub">&mdash;</div>
+                </div>
+                <div class="pyg2-hl-list" id="cjRelevanteLista"></div>
+            </div>
+        </div>
+
+        @* 4. Mezcla por tipo + estacionalidad *@
+        <div class="pyg2-section sec-bloque-cab" id="cjSecMezclaCab"><div class="pyg2-section-title"><span class="t">@Resources.Strings.Sec_CjMezcla</span><span class="line"></span></div></div>
+        <div class="cj-two" id="cjSecMezcla">
+            <div class="pyg2-card">
+                <div class="pyg2-card-head"><div>
+                    <div class="pyg2-card-title">@Resources.Strings.CJ_MezclaTitulo</div>
+                    <div class="pyg2-card-sub">@Resources.Strings.CJ_UnidadCajas</div>
+                </div>
+                <button type="button" class="lt-tool-btn square on cj-btn-etq" data-chart="mezcla" title="@Resources.Strings.LineaTiempo_Etiquetas" aria-label="@Resources.Strings.LineaTiempo_Etiquetas"><i class="fas fa-tag"></i></button></div>
+                <div class="cj-chart-md"><canvas id="cjChartMezcla"></canvas></div>
+            </div>
+            <div class="pyg2-card">
+                <div class="pyg2-card-head"><div>
+                    <div class="pyg2-card-title">@Resources.Strings.CJ_EstacionalidadTitulo</div>
+                    <div class="pyg2-card-sub">@Resources.Strings.CJ_EstacionalidadSub</div>
+                </div>
+                <button type="button" class="lt-tool-btn square on cj-btn-etq" data-chart="estacional" title="@Resources.Strings.LineaTiempo_Etiquetas" aria-label="@Resources.Strings.LineaTiempo_Etiquetas"><i class="fas fa-tag"></i></button></div>
+                <div class="cj-chart-md"><canvas id="cjChartEstacional"></canvas></div>
+            </div>
+        </div>
+
+        @* 5. Precio por caja *@
+        <div class="pyg2-section sec-bloque-cab" id="cjSecPrecioCab"><div class="pyg2-section-title"><span class="t">@Resources.Strings.Sec_CjPrecio</span><span class="line"></span></div></div>
+        <div class="cj-two" id="cjSecPrecio">
+            <div class="pyg2-card">
+                <div class="pyg2-card-head"><div>
+                    <div class="pyg2-card-title">@Resources.Strings.CJ_GraficoPrecioTitulo</div>
+                    <div class="pyg2-card-sub" id="cjPrecioChartSub">&mdash;</div>
+                </div>
+                <button type="button" class="lt-tool-btn square on cj-btn-etq" data-chart="precio" title="@Resources.Strings.LineaTiempo_Etiquetas" aria-label="@Resources.Strings.LineaTiempo_Etiquetas"><i class="fas fa-tag"></i></button></div>
+                <div class="cj-chart-md"><canvas id="cjChartPrecio"></canvas></div>
+            </div>
+            <div class="pyg2-card">
+                <div class="pyg2-card-head"><div>
+                    <div class="pyg2-card-title">@Resources.Strings.CJ_VarPrecioChartTitulo</div>
+                    <div class="pyg2-card-sub" id="cjVarPrecioChartSub">&mdash;</div>
+                </div>
+                <button type="button" class="lt-tool-btn square on cj-btn-etq" data-chart="varprecio" title="@Resources.Strings.LineaTiempo_Etiquetas" aria-label="@Resources.Strings.LineaTiempo_Etiquetas"><i class="fas fa-tag"></i></button></div>
+                <div class="cj-chart-md"><canvas id="cjChartVarPrecio"></canvas></div>
+            </div>
+        </div>
+
+        @* 6. Tabla de cajas *@
+        <div class="pyg2-section sec-bloque-cab" id="cjSecTCajasCab"><div class="pyg2-section-title"><span class="t">@Resources.Strings.CJ_TablaCajasTitulo</span><span class="line"></span></div></div>
+        <div class="pyg2-table-card" id="cjSecTCajas">
+            <div class="pyg2-card-head" style="align-items:center">
+                <div>
+                    <div class="pyg2-card-title sec-dup">@Resources.Strings.CJ_TablaCajasTitulo</div>
+                    <div class="pyg2-card-sub">@Resources.Strings.CJ_UnidadCajas</div>
+                </div>
+            </div>
+            <div class="pyg2-table-wrap">
+                <table class="pyg2-table cj-table" id="cjTablaCajas"><thead></thead><tbody></tbody></table>
+            </div>
+        </div>
+
+        @* 7. Tabla de precios *@
+        <div class="pyg2-section sec-bloque-cab" id="cjSecTPreciosCab"><div class="pyg2-section-title"><span class="t">@Resources.Strings.CJ_TablaPreciosTitulo</span><span class="line"></span></div></div>
+        <div class="pyg2-table-card" id="cjSecTPrecios">
+            <div class="pyg2-card-head" style="align-items:center">
+                <div>
+                    <div class="pyg2-card-title sec-dup">@Resources.Strings.CJ_TablaPreciosTitulo</div>
+                    <div class="pyg2-card-sub" id="cjTablaPreciosSub">&mdash;</div>
+                </div>
+            </div>
+            <div class="pyg2-table-wrap">
+                <table class="pyg2-table cj-table" id="cjTablaPrecios"><thead></thead><tbody></tbody></table>
+            </div>
+        </div>
+
+        @* 8. Tabla de ingresos *@
+        <div class="pyg2-section sec-bloque-cab" id="cjSecTIngresosCab"><div class="pyg2-section-title"><span class="t">@Resources.Strings.CJ_TablaIngresosTitulo</span><span class="line"></span></div></div>
+        <div class="pyg2-table-card" id="cjSecTIngresos">
+            <div class="pyg2-card-head" style="align-items:center">
+                <div>
+                    <div class="pyg2-card-title sec-dup">@Resources.Strings.CJ_TablaIngresosTitulo</div>
+                    <div class="pyg2-card-sub" id="cjTablaIngresosSub">&mdash;</div>
+                </div>
+            </div>
+            <div class="pyg2-table-wrap">
+                <table class="pyg2-table cj-table" id="cjTablaIngresos"><thead></thead><tbody></tbody></table>
+            </div>
+        </div>
+
+        @* 9. Variación frente al mismo periodo del año anterior (cajas, precio e ingresos) *@
+        <div class="pyg2-section sec-bloque-cab" id="cjSecVariacionCab"><div class="pyg2-section-title"><span class="t">@Resources.Strings.CJ_TablaVariacionTitulo</span><span class="line"></span></div></div>
+        <div class="pyg2-table-card" id="cjSecVariacion">
+            <div class="pyg2-card-head" style="align-items:center">
+                <div>
+                    <div class="pyg2-card-title sec-dup">@Resources.Strings.CJ_TablaVariacionTitulo</div>
+                    <div class="pyg2-card-sub">@Resources.Strings.CJ_VariacionSub</div>
+                </div>
+            </div>
+            <div class="cj-subtitulo">@Resources.Strings.CJ_VarCajasTitulo</div>
+            <div class="pyg2-table-wrap"><table class="pyg2-table cj-table" id="cjTablaVarCajas"><thead></thead><tbody></tbody></table></div>
+            <div class="cj-subtitulo">@Resources.Strings.CJ_VarPrecioTitulo</div>
+            <div class="pyg2-table-wrap"><table class="pyg2-table cj-table" id="cjTablaVarPrecio"><thead></thead><tbody></tbody></table></div>
+            <div class="cj-subtitulo">@Resources.Strings.CJ_VarIngresoTitulo</div>
+            <div class="pyg2-table-wrap"><table class="pyg2-table cj-table" id="cjTablaVarIngreso"><thead></thead><tbody></tbody></table></div>
+            <div class="pyg2-table-legend">
+                <span><i class="dot" style="background:#16A34A"></i>@Resources.Strings.CJ_LeyendaAlza</span>
+                <span><i class="dot" style="background:#DC2626"></i>@Resources.Strings.CJ_LeyendaBaja</span>
+                <span><i class="fas fa-circle-exclamation"></i>@Resources.Strings.CJ_LeyendaFuerte</span>
+            </div>
+        </div>
+        <p class="lt-help" id="cjNotaSinComparable" style="display:none;"></p>
+        <p class="lt-help" id="cjNotaAnioParcial" style="display:none;"></p>
+        <p class="lt-help" id="cjNotaSinTrm" style="display:none;"></p>
+    </div>
+
+</div>
+</div>
+
+<div id="overlayConsultandoCJ" class="overlay-cargando" style="display:none;">
+    <div class="overlay-cargando-card">
+        @await Html.PartialAsync("_LoaderDots", "aqua")
+        <h5 class="overlay-cargando-title">@Resources.Strings.CJ_JS_Consultando</h5>
+    </div>
+</div>
+
+@* Modal de tipos de caja: mismo componente (.lt-modal) que "Elegir variables" de Línea de Tiempo *@
+<div class="lt-modal" id="cjTiposModal" role="dialog" aria-modal="true" aria-labelledby="cjTiposModalTitle">
+    <div class="lt-modal-card">
+        <div class="lt-modal-rule"></div>
+        <div class="lt-modal-head">
+            <div>
+                <h5 id="cjTiposModalTitle">@Resources.Strings.CJ_TiposModalTitulo</h5>
+                <p>@Resources.Strings.CJ_TiposModalSub</p>
+            </div>
+            <button type="button" class="lt-modal-close" id="cjTiposModalClose" aria-label="@Resources.Strings.Common_Cerrar"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="lt-modal-tools">
+            <div class="lt-search">
+                <i class="fas fa-search"></i>
+                <input type="text" id="cjTiposBuscar" placeholder="@Resources.Strings.CJ_TiposBuscar" autocomplete="off">
+                <span class="cnt" id="cjTiposContador">0</span>
+            </div>
+            <div class="lt-favs">
+                <button type="button" class="lt-fav" id="cjTiposTodosBtn"><i class="fas fa-check-double"></i><span>@Resources.Strings.CJ_TiposSeleccionarTodos</span></button>
+            </div>
+        </div>
+        <div class="lt-modal-list" id="cjTiposLista"></div>
+        <div class="lt-modal-foot">
+            <span class="n" id="cjTiposFootN"></span>
+            <button type="button" class="clear" id="cjTiposLimpiar">@Resources.Strings.Common_Limpiar</button>
+            <button type="button" class="apply" id="cjTiposAplicar">@Resources.Strings.Common_Aplicar</button>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("_ExportCorreoModal", new bufinscustomers.Models.ExportCorreoVM())
+
+@await Html.PartialAsync("_DocumentacionVisor", Resources.Strings.CJ_Doc_ModalTitulo)
+
+@section scripts {
+@await Html.PartialAsync("_SeccionesConfig")
+<script src="~/Assets/js/select2/select2.min.js"></script>
+<script src="~/Assets/js/chart.umd.min.js"></script>
+<script src="~/Assets/js/jspdf.umd.min.js"></script>
+<script src="~/Assets/js/html2canvas.min.js"></script>
+<script src="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/js/empresa-logo.js")"></script>
+<script src="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/js/informe-tema.js")"></script>
+<script src="~/Assets/js/export-menu.js"></script>
+<script src="@bufinscustomers.Helpers.AssetVersion.Url("~/Assets/js/informe-secciones.js")"></script>
+<script src="~/Assets/js/doc-visor.js"></script>
+
+<script>
+    // ---- Secciones del informe (títulos colapsables + barra; lo expandido es lo que se exporta) ----
+    var _cjSecc = null;
+    function seccionVisible(id) { return !_cjSecc || _cjSecc.visible(id); }
+    function seccionesParaServidor() { return _cjSecc ? (_cjSecc.visibles().join(',') || '-') : ''; }
+
+    var _cj = {
+        urls: {
+            opciones: '@Url.Action("ObtenerOpciones", "InformeCajas")',
+            reporte: '@Url.Action("ConsultarReporte", "InformeCajas")',
+            correo: '@Url.Action("EnviarPorCorreo", "InformeCajas")',
+            documentacion: '@Url.Action("Ver", "Documentacion", new { clave = "cajas" })'
+        },
+        token: $('input[name="__RequestVerificationToken"]').first().val(),
+        cultura: '@Html.Raw(HttpUtility.JavaScriptStringEncode(culturaJs))',
+        t: @Html.Raw(jss.Serialize(textos)),
+        paleta: ['#6366F1', '#0EA5E9', '#16A34A', '#F59E0B', '#EC4899', '#8B5CF6', '#14B8A6', '#EF4444', '#64748B'],
+        umbralFuerte: 0.10,
+        reporte: null,
+        etiquetas: { cajas: true, mezcla: false, estacional: false, precio: true, varprecio: true },   // etiquetas de valor, una por gráfico
+        filtros: null,        // filtros del reporte consultado (para Excel/PDF)
+        nombreEmpresa: '',
+        nombreEscenario: '',
+        // Fecha de hoy del SERVIDOR (no del navegador) para los atajos del rango (Año en curso, Mes actual…).
+        hoy: { anio: @DateTime.Now.Year, mes: @DateTime.Now.Month },
+        mesesCache: [],       // meses con datos [{anio, mes}] — eje del slider
+        iDesde: 0, iHasta: 0,
+        agrupar: 'Anio',
+        moneda: 'USD',
+        tiposDisponibles: [], // todos los tipos con datos
+        seleccion: [],        // tipos elegidos en el modal
+        charts: {}
+    };
+
+    var CJ_MDASH = '—';
+    var elEmpresa = $('#cjEmpresa'), elEscenario = $('#cjEscenario');
+
+    var s2lang = {
+        noResults: function () { return '@Html.Raw(HttpUtility.JavaScriptStringEncode(Resources.Strings.Common_Select2NoResults))'; },
+        searching: function () { return '@Html.Raw(HttpUtility.JavaScriptStringEncode(Resources.Strings.Common_Select2Searching))'; }
+    };
+
+    // ---------- utilidades ----------
+    function esc(t) { return $('<span>').text(t == null ? '' : String(t)).html(); }
+    function fmt(plantilla) {
+        var args = Array.prototype.slice.call(arguments, 1);
+        return plantilla.replace(/\{(\d+)\}/g, function (m, i) { return args[i] !== undefined ? args[i] : m; });
+    }
+    function nf(v, min, max) {
+        try { return new Intl.NumberFormat(_cj.cultura, { minimumFractionDigits: min, maximumFractionDigits: max }).format(v); }
+        catch (e) { return (Math.round(v * Math.pow(10, max)) / Math.pow(10, max)).toFixed(min); }
+    }
+    function fmtCajas(v) { return (v === null || v === undefined) ? CJ_MDASH : nf(v, 0, 0); }
+    function fmtDinero(v) { return (v === null || v === undefined) ? CJ_MDASH : nf(v, 0, 0); }
+    // Precio por caja: en USD con decimales; en COP, enteros (valores de miles).
+    function fmtPrecio(v) {
+        if (v === null || v === undefined) return CJ_MDASH;
+        var m = _cj.reporte ? _cj.reporte.Moneda : _cj.moneda;   // la del reporte mostrado, no la del botón (aún sin generar)
+        return m === 'COP' ? nf(v, 0, 0) : nf(v, 2, 3);
+    }
+    function fmtPct(v) { return (v === null || v === undefined) ? CJ_MDASH : nf(v * 100, 1, 1) + '%'; }
+    function fmtPctVar(v) {
+        if (v === null || v === undefined) return CJ_MDASH;
+        try { return new Intl.NumberFormat(_cj.cultura, { minimumFractionDigits: 1, maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(v * 100) + '%'; }
+        catch (e) { var n = Math.round(v * 1000) / 10; return (n >= 0 ? '+' : '') + n + '%'; }
+    }
+    // Con el tema Bufins, la paleta de siempre; con otro tema, tonos de su paleta (nunca matices ajenos).
+    function colorSerie(i) {
+        var A = InformeTema.actual;
+        var p = A.id === 'bufins' ? _cj.paleta : A.serie.concat([A.t3, A.t4, A.dk, A.strong]);
+        return p[i % p.length];
+    }
+
+    function nombreMes(m) {
+        try { return new Date(2000, m - 1, 1).toLocaleDateString(_cj.cultura, { month: 'short' }).replace('.', ''); }
+        catch (e) { return String(m); }
+    }
+    function etiquetaMes(anio, mes) { return nombreMes(mes) + ' ' + anio; }
+    function claveMes(anio, mes) { return anio * 12 + (mes - 1); }
+
+    function etiquetaPeriodo(p, agrupar) {
+        switch (agrupar) {
+            case 'Mes': return etiquetaMes(p.Anio, p.Sub);
+            case 'Semestre': return fmt(_cj.t.periodoSemestreFmt, p.Sub, p.Anio);
+            default: return String(p.Anio);
+        }
+    }
+    function etiquetasPeriodos(r) { return r.Periodos.map(function (p) { return etiquetaPeriodo(p, r.Agrupar); }); }
+    function etiquetaComparable(r, idx) {
+        var p = r.Periodos[idx];
+        return etiquetaPeriodo({ Anio: p.Anio - 1, Sub: p.Sub }, r.Agrupar);
+    }
+
+    function empresaSeleccionada() { var v = elEmpresa.val(); return v ? parseInt(v, 10) : null; }
+    function escenarioSeleccionado() { var v = elEscenario.val(); return v ? parseInt(v, 10) : 1; }
+
+    function chipVariacion(v, conFuerte) {
+        if (v === null || v === undefined || isNaN(v)) return '<span class="pyg2-dchip">' + CJ_MDASH + '</span>';
+        var icono = (conFuerte && Math.abs(v) >= _cj.umbralFuerte)
+            ? '<i class="fas fa-circle-exclamation"></i>'
+            : '<i class="fas fa-caret-' + (v >= 0 ? 'up' : 'down') + '"></i>';
+        return '<span class="pyg2-dchip ' + (v >= 0 ? 'up' : 'down') + '">' + icono + esc(fmtPctVar(v)) + '</span>';
+    }
+
+    // ---------- filtros ----------
+    function cargarOpciones() {
+        var idEmp = empresaSeleccionada();
+        _cj.mesesCache = []; _cj.tiposDisponibles = []; _cj.seleccion = [];
+        $('#btnConsultarCJ').prop('disabled', true);
+        $('#cjTiposBtn').prop('disabled', true);
+        $('#cjAtajos button[data-preset]').prop('disabled', true);
+        $('#cjSinMeses').hide();
+        pintarTiposSeleccion();
+        pintarRango();
+        if (!idEmp) return;
+
+        $.post(_cj.urls.opciones, { idEmpresa: idEmp, idEscenario: escenarioSeleccionado(), __RequestVerificationToken: _cj.token }, function (resp) {
+            if (!resp || !resp.success) { Swal.fire({ icon: 'error', text: (resp && resp.message) || _cj.t.errorServidor }); return; }
+            if (!resp.hayDatos) { $('#cjSinMeses').show(); return; }
+            _cj.mesesCache = resp.meses;
+            _cj.tiposDisponibles = resp.tipos;
+            _cj.seleccion = resp.tipos.slice();          // por defecto, todos los tipos
+            $('#cjTiposBtn').prop('disabled', false);
+            _cj.iDesde = 0; _cj.iHasta = _cj.mesesCache.length - 1;   // por defecto, todo el rango
+            pintarTiposSeleccion();
+            pintarRango();
+        }).fail(function () { Swal.fire({ icon: 'error', text: _cj.t.errorServidor }); });
+    }
+
+    function filtrosActuales() {
+        var n = _cj.mesesCache.length;
+        var d = n ? _cj.mesesCache[_cj.iDesde] : null, h = n ? _cj.mesesCache[_cj.iHasta] : null;
+        return {
+            IdEmpresa: empresaSeleccionada(),
+            IdEscenario: escenarioSeleccionado(),
+            AnioDesde: d ? d.anio : 0, MesDesde: d ? d.mes : 1,
+            AnioHasta: h ? h.anio : 0, MesHasta: h ? h.mes : 12,
+            Agrupar: _cj.agrupar,
+            Moneda: _cj.moneda,
+            // Todos seleccionados = sin filtro (así un tipo nuevo cargado después entra solo).
+            Tipos: (_cj.seleccion.length === _cj.tiposDisponibles.length) ? [] : _cj.seleccion.slice()
+        };
+    }
+
+    function actualizarBotonConsultar() {
+        $('#btnConsultarCJ').prop('disabled', !(_cj.mesesCache.length && _cj.seleccion.length));
+    }
+
+    // ===== Selector de tipos de caja (mismo patrón que "Elegir variables" de Línea de Tiempo) =====
+    function pintarTiposSeleccion() {
+        var n = _cj.seleccion.length, total = _cj.tiposDisponibles.length;
+        var txt = n === 0 ? _cj.t.elegirTipos
+            : (n === total ? fmt(_cj.t.tipoTriggerTodosFmt, total) : fmt(_cj.t.tipoTriggerFmt, n, total));
+        $('#cjTiposBtn').toggleClass('vacio', n === 0).find('.txt').text(txt);
+
+        $('#cjTiposChips').html(_cj.seleccion.map(function (t) {
+            return '<span class="lt-series-chip">' + esc(t) + '<i class="fas fa-times x" data-tipo="' + esc(t) + '"></i></span>';
+        }).join(''));
+        $('#cjTiposBar').toggle(n > 0);
+        actualizarBotonConsultar();
+    }
+
+    function pintarListaTipos() {
+        var q = ($('#cjTiposBuscar').val() || '').toLowerCase().trim();
+        var html = _cj.tiposDisponibles.filter(function (t) { return !q || t.toLowerCase().indexOf(q) !== -1; }).map(function (t) {
+            var on = _cj.seleccion.indexOf(t) !== -1;
+            return '<button type="button" class="lt-opt' + (on ? ' on' : '') + '" data-tipo="' + esc(t) + '" role="checkbox" aria-checked="' + on + '">' +
+                   '<span class="box"><i class="fas fa-check"></i></span><span class="nm">' + esc(t) + '</span></button>';
+        }).join('');
+        $('#cjTiposLista').html('<div class="lt-group"><div class="items">' + html + '</div></div>');
+        $('#cjTiposContador').text(_cj.seleccion.length + ' / ' + _cj.tiposDisponibles.length);
+        $('#cjTiposFootN').text(fmt(_cj.t.tiposSeleccionadosFmt, _cj.seleccion.length));
+    }
+
+    function abrirModalTipos() {
+        if (!_cj.tiposDisponibles.length) return;
+        $('#cjTiposBuscar').val('');
+        pintarListaTipos();
+        $('#cjTiposModal').addClass('open');
+        $('#cjTiposBtn').attr('aria-expanded', 'true');
+        setTimeout(function () { $('#cjTiposBuscar').focus(); }, 30);
+    }
+    function cerrarModalTipos() {
+        $('#cjTiposModal').removeClass('open');
+        $('#cjTiposBtn').attr('aria-expanded', 'false').focus();
+    }
+    function alternarTipo(tipo) {
+        var i = _cj.seleccion.indexOf(tipo);
+        if (i !== -1) _cj.seleccion.splice(i, 1);
+        else _cj.seleccion.push(tipo);
+        // Mantiene el orden del catálogo para que chips y gráficos no cambien según el orden de clic.
+        _cj.seleccion = _cj.tiposDisponibles.filter(function (t) { return _cj.seleccion.indexOf(t) !== -1; });
+        pintarListaTipos(); pintarTiposSeleccion();
+    }
+
+    // ===== Atajos del rango (por meses, relativos a la fecha de HOY del servidor) =====
+    // Cada ventana se intersecta con los meses que tienen datos; sin datos, el atajo queda .no-disponible.
+    function ventanaPreset(preset) {
+        var a = _cj.hoy.anio, kHoy = claveMes(a, _cj.hoy.mes);
+        switch (preset) {
+            case 'ytd': return [claveMes(a, 1), claveMes(a, 12)];
+            case 'anioAnt': return [claveMes(a - 1, 1), claveMes(a - 1, 12)];
+            case 'ult12': return [kHoy - 11, kHoy];
+            case 'mesActual': return [kHoy, kHoy];
+            case 'mesAnterior': return [kHoy - 1, kHoy - 1];
+            default: return null;
+        }
+    }
+    function textoVentana(preset) {
+        var v = ventanaPreset(preset);
+        if (!v) return '';
+        var a = _cj.hoy.anio;
+        if (preset === 'ytd') return String(a);
+        if (preset === 'anioAnt') return String(a - 1);
+        var f = function (k) { return etiquetaMes(Math.floor(k / 12), (k % 12) + 1); };
+        return v[0] === v[1] ? f(v[0]) : f(v[0]) + ' – ' + f(v[1]);
+    }
+    function indicesPreset(preset) {
+        var n = _cj.mesesCache.length;
+        if (!n) return null;
+        if (preset === 'todo') return { d: 0, h: n - 1 };
+        var v = ventanaPreset(preset);
+        if (!v) return null;
+        var d = -1, h = -1;
+        for (var i = 0; i < n; i++) {
+            var k = claveMes(_cj.mesesCache[i].anio, _cj.mesesCache[i].mes);
+            if (k >= v[0] && k <= v[1]) { if (d < 0) d = i; h = i; }
+        }
+        return d < 0 ? null : { d: d, h: h };
+    }
+    function pintarAtajos() {
+        $('#cjAtajos button[data-preset]').each(function () {
+            var preset = String($(this).data('preset'));
+            var p = indicesPreset(preset), ventana = textoVentana(preset);
+            $(this).prop('disabled', !_cj.mesesCache.length)
+                .toggleClass('no-disponible', _cj.mesesCache.length > 0 && !p)
+                .attr('aria-disabled', p ? 'false' : 'true')
+                .attr('title', !ventana ? '' : fmt(p ? _cj.t.rangoTooltipFmt : _cj.t.rangoSinDatosFmt, ventana))
+                .toggleClass('active', !!p && p.d === _cj.iDesde && p.h === _cj.iHasta);
+        });
+    }
+
+    // ===== Rango de meses (slider continuo, mismo comportamiento que Línea de Tiempo) =====
+    function pctIndice(i, n) { return n > 1 ? (i / (n - 1) * 100) : 0; }
+
+    function pintarRango() {
+        var per = _cj.mesesCache, n = per.length, track = $('#cjRangoTrack');
+        if (n === 0) {
+            track.addClass('disabled');
+            $('#cjRangoDesdeLbl, #cjRangoHastaLbl').text(CJ_MDASH);
+            $('#cjRangoHastaLbl').show(); $('#cjRangoDesdeLbl').next('i').show();
+            $('#cjRangoBadge').text(CJ_MDASH);
+            $('#cjRangoYears').empty();
+            $('#cjAtajos button[data-preset]').removeClass('active no-disponible').attr('title', '');
+            actualizarBotonConsultar();
+            return;
+        }
+        track.removeClass('disabled');
+        var pDesde = pctIndice(_cj.iDesde, n), pHasta = pctIndice(_cj.iHasta, n);
+        var lbl = function (m) { return etiquetaMes(m.anio, m.mes); };
+        $('#cjKnobFrom').css('left', pDesde + '%').attr({ 'aria-valuemin': 0, 'aria-valuemax': n - 1, 'aria-valuenow': _cj.iDesde, 'aria-valuetext': lbl(per[_cj.iDesde]) });
+        $('#cjKnobTo').css('left', pHasta + '%').attr({ 'aria-valuemin': 0, 'aria-valuemax': n - 1, 'aria-valuenow': _cj.iHasta, 'aria-valuetext': lbl(per[_cj.iHasta]) });
+        $('#cjRangoSel').css({ left: pDesde + '%', width: (pHasta - pDesde) + '%' });
+
+        var uno = _cj.iDesde === _cj.iHasta;
+        $('#cjRangoDesdeLbl').text(lbl(per[_cj.iDesde]));
+        $('#cjRangoHastaLbl').text(uno ? '' : lbl(per[_cj.iHasta])).toggle(!uno);
+        $('#cjRangoDesdeLbl').next('i').toggle(!uno);
+        var total = _cj.iHasta - _cj.iDesde + 1;
+        $('#cjRangoBadge').text(total + ' ' + (total === 1 ? _cj.t.badgeMes : _cj.t.badgeMeses));
+
+        var anios = [];
+        per.forEach(function (m) { if (anios.indexOf(m.anio) === -1) anios.push(m.anio); });
+        $('#cjRangoYears').html(anios.map(function (a) { return '<span>' + a + '</span>'; }).join(''));
+
+        pintarAtajos();
+        actualizarBotonConsultar();
+    }
+
+    function aplicarPresetRango(preset) {
+        var p = indicesPreset(preset);
+        if (!p) return;   // atajo sin datos (.no-disponible): el tooltip explica por qué
+        _cj.iDesde = p.d; _cj.iHasta = p.h;
+        pintarRango();
+    }
+
+    function indiceDesdeClientX(clientX) {
+        var rect = document.getElementById('cjRangoTrack').getBoundingClientRect();
+        var n = _cj.mesesCache.length;
+        var frac = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        return Math.round(frac * (n - 1));
+    }
+    function moverExtremo(cual, idx) {
+        var n = _cj.mesesCache.length;
+        idx = Math.min(n - 1, Math.max(0, idx));
+        if (cual === 'from') { _cj.iDesde = idx; if (_cj.iDesde > _cj.iHasta) _cj.iHasta = _cj.iDesde; }
+        else { _cj.iHasta = idx; if (_cj.iHasta < _cj.iDesde) _cj.iDesde = _cj.iHasta; }
+        pintarRango();
+    }
+    function iniciarArrastreSlider(e, cual) {
+        if (_cj.mesesCache.length < 2) return;
+        e.preventDefault();
+        var track = $('#cjRangoTrack').addClass('dragging');
+        function onMove(ev) { moverExtremo(cual, indiceDesdeClientX(ev.clientX)); }
+        function onUp() {
+            track.removeClass('dragging');
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+        }
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+    }
+    function clicEnPista(e) {
+        if ($(e.target).hasClass('knob') || _cj.mesesCache.length < 2) return;
+        var idx = indiceDesdeClientX(e.clientX);
+        var cual = Math.abs(idx - _cj.iDesde) <= Math.abs(idx - _cj.iHasta) ? 'from' : 'to';
+        moverExtremo(cual, idx);
+        iniciarArrastreSlider(e, cual);
+    }
+    function moverKnobConTeclado(e, cual) {
+        var n = _cj.mesesCache.length;
+        if (n < 2) return;
+        var idx = cual === 'from' ? _cj.iDesde : _cj.iHasta;
+        if (e.key === 'ArrowLeft') idx -= 1;
+        else if (e.key === 'ArrowRight') idx += 1;
+        else if (e.key === 'Home') idx = 0;
+        else if (e.key === 'End') idx = n - 1;
+        else return;
+        e.preventDefault();
+        moverExtremo(cual, idx);
+    }
+
+    function consultar() {
+        if (!empresaSeleccionada()) { Swal.fire({ icon: 'info', text: _cj.t.seleccioneEmpresa }); return; }
+        InformeTema.preparar().then(function (ok) { if (ok) consultarConTema(); });
+    }
+
+    function consultarConTema() {
+        var f = filtrosActuales();
+        if (!f.IdEmpresa) { Swal.fire({ icon: 'info', text: _cj.t.seleccioneEmpresa }); return; }
+        if (_cj.seleccion.length === 0) { Swal.fire({ icon: 'warning', text: _cj.t.seleccioneTipos }); return; }
+
+        $('#overlayConsultandoCJ').css('display', 'flex');
+        $.ajax({
+            url: _cj.urls.reporte, type: 'POST', traditional: true,
+            data: $.extend({ __RequestVerificationToken: _cj.token }, f)
+        }).done(function (resp) {
+            if (!resp || !resp.success) { Swal.fire({ icon: 'error', text: (resp && resp.message) || _cj.t.errorServidor }); return; }
+            $('#cjEstadoInicial').hide();
+            if (resp.reporte.SinDatos) { $('#cjResultado').hide(); $('#cjSinDatos').show(); return; }
+            $('#cjSinDatos').hide();
+            _cj.reporte = resp.reporte;
+            _cj.nombreEmpresa = elEmpresa.find('option:selected').text();
+            _cj.nombreEscenario = elEscenario.find('option:selected').text();
+            EmpresaLogo.mostrar(elEmpresa.val(), document.getElementById('cjLogo'));
+            InformeTema.aplicar(document.getElementById('cjResultado'));
+            _cj.filtros = $.extend(f, InformeTema.parametros());   // Excel y correo re-resuelven el tema en el servidor
+            $('#cjResultado').show();
+            pintar(resp.reporte);
+        }).fail(function () {
+            Swal.fire({ icon: 'error', text: _cj.t.errorServidor });
+        }).always(function () { $('#overlayConsultandoCJ').hide(); });
+    }
+
+    // ---------- pintado ----------
+    function pintar(r) {
+        pintarEncabezado(r);
+        pintarKpis(r);
+        pintarRelevante(r);
+        pintarCharts(r);
+        pintarTablas(r);
+        pintarNotas(r);
+    }
+
+    function pintarEncabezado(r) {
+        $('#cjTituloEmpresa').text(_cj.nombreEmpresa);
+        $('#cjFechaGenerado').text(new Date().toLocaleDateString(_cj.cultura, { day: '2-digit', month: 'short', year: 'numeric' }));
+        $('#cjChipRango').text(textoRango(r));
+        $('#cjChipAgrupar').text(_cj.t['agr_' + r.Agrupar]);
+        $('#cjChipMoneda').text(r.Moneda);
+        $('#cjChipTipos').text(fmt(_cj.t.chipTiposFmt, r.Series.length));
+        $('#cjChipEscenario').text(_cj.nombreEscenario);
+    }
+    function textoRango(r) { return fmt(_cj.t.chipRangoFmt, etiquetaMes(r.AnioDesde, r.MesDesde), etiquetaMes(r.AnioHasta, r.MesHasta)); }
+
+    function datosKpis(r) {
+        var u = r.IdxUltimo, kpis = [];
+        var etUlt = u >= 0 ? etiquetasPeriodos(r)[u] : '';
+        var T = r.Total;
+        function delta(v) { return (u >= 0 && v !== null && v !== undefined) ? fmt(_cj.t.vsFmt, etiquetaComparable(r, u)) : ''; }
+
+        kpis.push({
+            icono: 'fa-boxes-stacked', nombre: _cj.t.kpiCajas,
+            valor: u >= 0 ? fmtCajas(T.Cajas[u]) : CJ_MDASH,
+            ref: u >= 0 ? fmt(_cj.t.enFmt, etUlt) : '', delta: u >= 0 ? T.VarCajas[u] : null, deltaRef: delta(u >= 0 ? T.VarCajas[u] : null)
+        });
+        kpis.push({
+            icono: 'fa-tags', nombre: _cj.t.kpiPrecio,
+            valor: u >= 0 && T.Precio[u] !== null ? fmtPrecio(T.Precio[u]) + ' ' + r.Moneda : CJ_MDASH,
+            ref: u >= 0 ? fmt(_cj.t.enFmt, etUlt) : '', delta: u >= 0 ? T.VarPrecio[u] : null, deltaRef: delta(u >= 0 ? T.VarPrecio[u] : null)
+        });
+        kpis.push({
+            icono: 'fa-money-bill-wave', nombre: _cj.t.kpiIngreso,
+            valor: u >= 0 && T.Ingreso[u] !== null ? fmtDinero(T.Ingreso[u]) + ' ' + r.Moneda : CJ_MDASH,
+            ref: u >= 0 ? fmt(_cj.t.enFmt, etUlt) : '', delta: u >= 0 ? T.VarIngreso[u] : null, deltaRef: delta(u >= 0 ? T.VarIngreso[u] : null)
+        });
+        var A = r.Acumulado;
+        if (A) {
+            kpis.push({
+                icono: 'fa-calendar-check', nombre: fmt(_cj.t.kpiAcumuladoFmt, A.Anio),
+                valor: fmtCajas(A.Cajas),
+                ref: fmt(_cj.t.hastaMesFmt, nombreMes(A.MesCorte)),
+                delta: A.Variacion, deltaRef: A.Variacion !== null ? fmt(_cj.t.vsFmt, (A.Anio - 1)) : ''
+            });
+        }
+        if (r.TipoLider) {
+            kpis.push({
+                icono: 'fa-crown', nombre: _cj.t.kpiLider, valor: r.TipoLider.Tipo,
+                ref: fmt(_cj.t.liderSubFmt, nf(r.TipoLider.Valor * 100, 1, 1)), delta: null
+            });
+        }
+        return kpis;
+    }
+
+    function pintarKpis(r) {
+        var $s = $('#cjKpiStrip').empty();
+        datosKpis(r).forEach(function (k) {
+            var fila = '';
+            if (k.delta !== null && k.delta !== undefined)
+                fila = '<div class="row"><span class="ref">' + esc(k.deltaRef) + '</span>' + chipVariacion(k.delta, false) + '</div>';
+            else if (k.ref)
+                fila = '<div class="row"><span class="ref cj-ref-strong">' + esc(k.ref) + '</span></div>';
+            $s.append(
+                '<div class="pyg2-kpi">' +
+                    '<div class="pyg2-kpi-head"><span class="ic"><i class="fas ' + k.icono + '"></i></span><span class="nm">' + esc(k.nombre) + '</span></div>' +
+                    '<div class="pyg2-kpi-val"><span class="v">' + esc(k.valor) + '</span></div>' +
+                    '<div class="pyg2-kpi-deltas">' + fila + '</div>' +
+                '</div>');
+        });
+    }
+
+    // "Lo más relevante": variación de las cajas de cada tipo en el último periodo; sin comparable, ranking de cajas.
+    function pintarRelevante(r) {
+        var u = r.IdxUltimo, $l = $('#cjRelevanteLista').empty();
+        if (u < 0) { $('#cjRelevanteSub').text(CJ_MDASH); return; }
+        var etUlt = etiquetasPeriodos(r)[u];
+        var conVar = r.Series.filter(function (s) { return s.VarCajas[u] !== null; });
+
+        if (conVar.length > 0) {
+            $('#cjRelevanteSub').text(fmt(_cj.t.relevanteSubFmt, etUlt, etiquetaComparable(r, u)));
+            conVar.sort(function (a, b) { return b.VarCajas[u] - a.VarCajas[u]; });
+            var max = Math.max.apply(null, conVar.map(function (s) { return Math.abs(s.VarCajas[u]); })) || 1;
+            conVar.forEach(function (s) {
+                var v = s.VarCajas[u];
+                $l.append(
+                    '<div class="pyg2-hl ' + (v >= 0 ? 'up' : 'down') + '">' +
+                        '<div class="pyg2-hl-top"><span class="nm">' + esc(s.Tipo) + '</span>' +
+                        '<span class="val ' + (v >= 0 ? 'cj-up' : 'cj-down') + '">' + esc(fmtPctVar(v)) + '</span></div>' +
+                        '<div class="pyg2-hl-bot"><span class="pyg2-hl-track"><i style="width:' + Math.max(4, Math.abs(v) / max * 100) + '%"></i></span>' +
+                        '<span class="tag cj-tag-valor">' + esc(fmtCajas(s.Cajas[u])) + '</span></div>' +
+                    '</div>');
+            });
+        } else {
+            $('#cjRelevanteSub').text(fmt(_cj.t.relevanteCajasSubFmt, etUlt));
+            var conCajas = r.Series.filter(function (s) { return s.Cajas[u] !== null; })
+                .sort(function (a, b) { return b.Cajas[u] - a.Cajas[u]; });
+            var maxP = conCajas.length ? conCajas[0].Cajas[u] : 1;
+            conCajas.forEach(function (s) {
+                $l.append(
+                    '<div class="pyg2-hl up">' +
+                        '<div class="pyg2-hl-top"><span class="nm">' + esc(s.Tipo) + '</span><span class="val">' + esc(fmtCajas(s.Cajas[u])) + '</span></div>' +
+                        '<div class="pyg2-hl-bot"><span class="pyg2-hl-track"><i style="width:' + Math.max(4, s.Cajas[u] / maxP * 100) + '%"></i></span></div>' +
+                    '</div>');
+            });
+        }
+    }
+
+    // ---------- gráficos ----------
+    // Fondo blanco al exportar a imagen (el PDF usa JPEG y un canvas transparente saldría negro).
+    var cjFondoBlanco = {
+        id: 'cjFondoBlanco',
+        beforeDraw: function (chart) {
+            var ctx = chart.ctx; ctx.save(); ctx.globalCompositeOperation = 'destination-over';
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, chart.width, chart.height); ctx.restore();
+        }
+    };
+
+    // Etiquetas de valor (mismo criterio que Línea de Tiempo): Chart.js no las trae, así que este plugin liviano las
+    // dibuja encima de cada punto/barra. Anti-superposición: se ordenan por importancia (último, máx./mín., primero,
+    // resto) y las que chocan con una ya dibujada se omiten (el valor sigue en el tooltip y en las tablas).
+    var CJ_ETQ_ALTO = 12, CJ_ETQ_SEP = 6, CJ_ETQ_PAD = 3;
+    var cjEtiquetas = {
+        id: 'cjEtiquetas',
+        afterDatasetsDraw: function (chart) {
+            var cfg = (chart.options.plugins && chart.options.plugins.cjEtiquetas) || {};
+            if (!_cj.etiquetas[cfg.clave]) return;
+            // (el formateador va fuera de las opciones: Chart.js trataría una función ahí como opción "scriptable")
+            var fmtV = cfg.clave === 'varprecio' ? fmtPctVar : (cfg.clave === 'precio' ? fmtPrecio : fmtCajas);
+            var ctx = chart.ctx, area = chart.chartArea, esBarra = chart.config.type === 'bar', apilado = !!cfg.apilado;
+            var cand = [];
+            ctx.save();
+            ctx.font = '600 10.5px ' + (ctx.font.split(' ').pop() || 'sans-serif');
+            chart.data.datasets.forEach(function (ds, i) {
+                var meta = chart.getDatasetMeta(i);
+                if (!meta || !chart.isDatasetVisible(i)) return;
+                var vals = ds.data, n = meta.data.length, iMax = -1, iMin = -1;
+                vals.forEach(function (v, k) {
+                    if (v === null || v === undefined) return;
+                    if (iMax < 0 || v > vals[iMax]) iMax = k;
+                    if (iMin < 0 || v < vals[iMin]) iMin = k;
+                });
+                meta.data.forEach(function (el, idx) {
+                    var v = vals[idx];
+                    if (v === null || v === undefined || isNaN(el.x) || isNaN(el.y)) return;
+                    var txt = fmtV(v);
+                    cand.push({ x: el.x, y: apilado ? (el.y + (el.base !== undefined ? el.base : el.y)) / 2 : el.y, txt: txt, w: ctx.measureText(txt).width, neg: v < 0,
+                        color: apilado ? '#ffffff' : (typeof ds.borderColor === 'string' ? ds.borderColor : '#334155'),
+                        prio: idx === n - 1 ? 0 : (idx === iMax || idx === iMin) ? 1 : idx === 0 ? 2 : 3, ord: cand.length });
+                });
+            });
+            cand.sort(function (a, b) { return a.prio - b.prio || a.ord - b.ord; });
+            var puestas = [];
+            cand.forEach(function (c) {
+                var m = c.w / 2 + CJ_ETQ_PAD, cx = Math.min(Math.max(c.x, area.left + m), area.right - m);
+                var arriba = c.y - CJ_ETQ_SEP - CJ_ETQ_ALTO, abajo = c.y + CJ_ETQ_SEP;
+                var ops = apilado ? [c.y - CJ_ETQ_ALTO / 2] : (esBarra ? [c.neg ? abajo : arriba] : (c.neg ? [abajo, arriba] : [arriba, abajo]));
+                for (var k = 0; k < ops.length; k++) {
+                    var b = { x1: cx - m, x2: cx + m, y1: ops[k], y2: ops[k] + CJ_ETQ_ALTO, cx: cx, c: c };
+                    if (b.y1 < 0 || b.y2 > area.bottom + 14) continue;
+                    if (puestas.some(function (o) { return b.x1 < o.x2 && b.x2 > o.x1 && b.y1 < o.y2 && b.y2 > o.y1; })) continue;
+                    puestas.push(b); return;
+                }
+            });
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round';
+            puestas.forEach(function (b) {
+                if (!apilado) { ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.strokeText(b.c.txt, b.cx, b.y1 + 1); }
+                ctx.fillStyle = b.c.color; ctx.fillText(b.c.txt, b.cx, b.y1 + 1);
+            });
+            ctx.restore();
+        }
+    };
+
+    function destruirCharts() {
+        Object.keys(_cj.charts).forEach(function (k) { if (_cj.charts[k]) _cj.charts[k].destroy(); });
+        _cj.charts = {};
+    }
+
+    function opcionesBase(formatoY) {
+        return {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: false }, tooltip: { callbacks: {} } },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 14 } },
+                y: { ticks: { font: { size: 11 }, callback: formatoY }, grid: { color: '#EEF0F6' } }
+            }
+        };
+    }
+    function leyenda(o) { o.plugins.legend = { display: true, position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } }; }
+
+    function pintarCharts(r) {
+        destruirCharts();
+        var etiquetas = etiquetasPeriodos(r);
+        var pocos = etiquetas.length <= 24;
+        var T = r.Total;
+
+        // 1) Cajas por tipo (líneas)
+        var optC = opcionesBase(function (v) { return fmtCajas(v); });
+        leyenda(optC);
+        optC.plugins.cjEtiquetas = { clave: 'cajas' };
+        optC.plugins.tooltip.callbacks.label = function (c) { return ' ' + c.dataset.label + ': ' + fmtCajas(c.parsed.y); };
+        _cj.charts.cajas = new Chart(document.getElementById('cjChartCajas'), {
+            type: 'line',
+            data: {
+                labels: etiquetas,
+                datasets: r.Series.map(function (s, i) {
+                    return {
+                        label: s.Tipo, data: s.Cajas, borderColor: colorSerie(i), backgroundColor: colorSerie(i),
+                        borderWidth: 2, tension: 0.25, pointRadius: pocos ? 3 : 0, pointHoverRadius: 5, spanGaps: true
+                    };
+                })
+            },
+            options: optC, plugins: [cjFondoBlanco, cjEtiquetas]
+        });
+
+        // 2) Mezcla: cajas apiladas por tipo en cada periodo
+        var optM = opcionesBase(function (v) { return fmtCajas(v); });
+        leyenda(optM);
+        optM.scales.x.stacked = true; optM.scales.y.stacked = true;
+        optM.plugins.cjEtiquetas = { clave: 'mezcla', apilado: true };
+        optM.plugins.tooltip.callbacks.label = function (c) {
+            var tot = T.Cajas[c.dataIndex], p = tot ? c.parsed.y / tot : null;
+            return ' ' + c.dataset.label + ': ' + fmtCajas(c.parsed.y) + (p !== null ? ' (' + fmtPct(p) + ')' : '');
+        };
+        _cj.charts.mezcla = new Chart(document.getElementById('cjChartMezcla'), {
+            type: 'bar',
+            data: {
+                labels: etiquetas,
+                datasets: r.Series.map(function (s, i) {
+                    return { label: s.Tipo, data: s.Cajas, backgroundColor: colorSerie(i), borderColor: colorSerie(i), borderWidth: 0 };
+                })
+            },
+            options: optM, plugins: [cjFondoBlanco, cjEtiquetas]
+        });
+
+        // 3) Estacionalidad: cajas por mes, una línea por año
+        var meses = []; for (var m = 1; m <= 12; m++) meses.push(nombreMes(m));
+        var optE = opcionesBase(function (v) { return fmtCajas(v); });
+        leyenda(optE);
+        optE.plugins.cjEtiquetas = { clave: 'estacional' };
+        optE.plugins.tooltip.callbacks.label = function (c) { return ' ' + c.dataset.label + ': ' + fmtCajas(c.parsed.y); };
+        _cj.charts.estacional = new Chart(document.getElementById('cjChartEstacional'), {
+            type: 'line',
+            data: {
+                labels: meses,
+                datasets: r.Estacionalidad.map(function (a, i) {
+                    return {
+                        label: String(a.Anio), data: a.Cajas, borderColor: colorSerie(i), backgroundColor: colorSerie(i),
+                        borderWidth: 2, tension: 0.25, pointRadius: 3, pointHoverRadius: 5, spanGaps: false
+                    };
+                })
+            },
+            options: optE, plugins: [cjFondoBlanco, cjEtiquetas]
+        });
+
+        // 4) Precio por caja por tipo + total ponderado (línea oscura)
+        var optP = opcionesBase(function (v) { return fmtPrecio(v); });
+        leyenda(optP);
+        optP.plugins.cjEtiquetas = { clave: 'precio' };
+        optP.plugins.tooltip.callbacks.label = function (c) { return ' ' + c.dataset.label + ': ' + fmtPrecio(c.parsed.y); };
+        var dsPrecio = r.Series.map(function (s, i) {
+            return {
+                label: s.Tipo, data: s.Precio, borderColor: colorSerie(i), backgroundColor: colorSerie(i),
+                borderWidth: 2, tension: 0.25, pointRadius: pocos ? 3 : 0, pointHoverRadius: 5, spanGaps: true
+            };
+        });
+        dsPrecio.push({
+            label: _cj.t.totalGeneral, data: T.Precio, borderColor: InformeTema.actual.strong, backgroundColor: InformeTema.actual.strong,
+            borderWidth: 3, borderDash: [6, 4], tension: 0.25, pointRadius: 0, pointHoverRadius: 5, spanGaps: true
+        });
+        _cj.charts.precio = new Chart(document.getElementById('cjChartPrecio'), {
+            type: 'line', data: { labels: etiquetas, datasets: dsPrecio }, options: optP, plugins: [cjFondoBlanco, cjEtiquetas]
+        });
+
+        // 5) Variación del precio ponderado total (barras verde/rojo)
+        var optV = opcionesBase(function (v) { return fmtPct(v); });
+        optV.plugins.cjEtiquetas = { clave: 'varprecio' };
+        optV.plugins.tooltip.callbacks.label = function (c) { return ' ' + fmtPctVar(c.parsed.y); };
+        var vars = T.VarPrecio;
+        _cj.charts.varprecio = new Chart(document.getElementById('cjChartVarPrecio'), {
+            type: 'bar',
+            data: {
+                labels: etiquetas,
+                datasets: [{
+                    label: _cj.t.variacion, data: vars, borderRadius: 4,
+                    backgroundColor: vars.map(function (v) { return v === null ? 'rgba(0,0,0,0)' : (v >= 0 ? '#16A34A' : '#DC2626'); })
+                }]
+            },
+            options: optV, plugins: [cjFondoBlanco, cjEtiquetas]
+        });
+        $('#cjPrecioChartSub').text(fmt(_cj.t.unidadPrecioFmt, r.Moneda));
+        $('#cjVarPrecioChartSub').text(r.HayComparable ? _cj.t.variacion : _cj.t.sinComparable);
+    }
+
+    // ---------- tablas ----------
+    // Tabla de periodos en columnas y tipos en filas, con mapa de calor suave por fila y columnas finales opcionales.
+    function tablaValores(sel, r, valoresDe, formateador, extras, filaTotal, filaExtra) {
+        var et = etiquetasPeriodos(r);
+        var $th = $(sel + ' thead').empty(), $tb = $(sel + ' tbody').empty();
+        $th.append('<tr><th class="col-cuenta">' + esc(_cj.t.colTipo) + '</th>' + et.map(function (e) { return '<th>' + esc(e) + '</th>'; }).join('') +
+            extras.map(function (x, i) { return '<th class="' + (i === 0 ? 'sep' : '') + '">' + esc(x.titulo) + '</th>'; }).join('') + '</tr>');
+        r.Series.forEach(function (s, i) {
+            var vals = valoresDe(s), nn = vals.filter(function (v) { return v !== null; });
+            var min = Math.min.apply(null, nn), max = Math.max.apply(null, nn), rango = (max - min) || 1;
+            var celdas = vals.map(function (v) {
+                if (v === null) return '<td>' + CJ_MDASH + '</td>';
+                var a = (0.05 + 0.20 * ((v - min) / rango)).toFixed(3);
+                return '<td style="background:' + InformeTema.alfa(InformeTema.actual.p, a) + '">' + esc(formateador(v)) + '</td>';
+            }).join('');
+            $tb.append('<tr><td class="col-cuenta"><i class="cj-dot" style="background:' + colorSerie(i) + '"></i>' + esc(s.Tipo) + '</td>' + celdas +
+                extras.map(function (x, k) { return '<td class="' + (k === 0 ? 'sep ' : '') + 'cj-strong">' + esc(x.valor(s)) + '</td>'; }).join('') + '</tr>');
+        });
+        $tb.append('<tr class="subtotal"><td class="col-cuenta">' + esc(_cj.t.totalGeneral) + '</td>' +
+            valoresDe(r.Total).map(function (v) { return '<td class="cj-strong">' + esc(formateador(v)) + '</td>'; }).join('') +
+            extras.map(function (x, k) { return '<td class="' + (k === 0 ? 'sep ' : '') + 'cj-strong">' + esc(x.valor(r.Total)) + '</td>'; }).join('') + '</tr>');
+        if (filaExtra) {
+            $tb.append('<tr><td class="col-cuenta">' + esc(filaExtra.titulo) + '</td>' +
+                filaExtra.valores.map(function (v) { return '<td class="cj-muted-num">' + esc(v === null ? CJ_MDASH : nf(v, 2, 2)) + '</td>'; }).join('') +
+                extras.map(function () { return '<td></td>'; }).join('') + '</tr>');
+        }
+    }
+
+    function tablaVariacion(sel, r, valoresDe) {
+        var et = etiquetasPeriodos(r);
+        var $vh = $(sel + ' thead').empty(), $vb = $(sel + ' tbody').empty();
+        $vh.append('<tr><th class="col-cuenta">' + esc(_cj.t.colTipo) + '</th>' + et.map(function (e) { return '<th>' + esc(e) + '</th>'; }).join('') + '</tr>');
+        function celdaVar(v) {
+            if (v === null || v === undefined) return '<td class="cj-muted">' + CJ_MDASH + '</td>';
+            var fuerte = Math.abs(v) >= _cj.umbralFuerte;
+            return '<td class="' + (v >= 0 ? 'cj-up' : 'cj-down') + (fuerte ? ' cj-fuerte' : '') + '">' +
+                (fuerte ? '<i class="fas fa-circle-exclamation"></i> ' : '') + esc(fmtPctVar(v)) + '</td>';
+        }
+        r.Series.forEach(function (s, i) {
+            $vb.append('<tr><td class="col-cuenta"><i class="cj-dot" style="background:' + colorSerie(i) + '"></i>' + esc(s.Tipo) + '</td>' + valoresDe(s).map(celdaVar).join('') + '</tr>');
+        });
+        $vb.append('<tr class="subtotal"><td class="col-cuenta">' + esc(_cj.t.totalGeneral) + '</td>' + valoresDe(r.Total).map(celdaVar).join('') + '</tr>');
+    }
+
+    function pintarTablas(r) {
+        tablaValores('#cjTablaCajas', r, function (s) { return s.Cajas; }, fmtCajas, [
+            { titulo: _cj.t.colTotalRango, valor: function (s) { return fmtCajas(s.TotalCajas); } },
+            { titulo: _cj.t.colParticipacion, valor: function (s) { return fmtPct(s.ParticipacionRango); } }
+        ]);
+        $('#cjTablaPreciosSub').text(fmt(_cj.t.unidadPrecioFmt, r.Moneda));
+        tablaValores('#cjTablaPrecios', r, function (s) { return s.Precio; }, fmtPrecio, [
+            { titulo: _cj.t.colPromedio, valor: function (s) { return fmtPrecio(s.PrecioPromedio); } }
+        ], null, { titulo: _cj.t.colTrm, valores: r.Trm });
+        $('#cjTablaIngresosSub').text(fmt(_cj.t.unidadIngresoFmt, r.Moneda));
+        tablaValores('#cjTablaIngresos', r, function (s) { return s.Ingreso; }, fmtDinero, [
+            { titulo: _cj.t.colTotalRango, valor: function (s) { return fmtDinero(s.TotalIngreso); } }
+        ]);
+        tablaVariacion('#cjTablaVarCajas', r, function (s) { return s.VarCajas; });
+        tablaVariacion('#cjTablaVarPrecio', r, function (s) { return s.VarPrecio; });
+        tablaVariacion('#cjTablaVarIngreso', r, function (s) { return s.VarIngreso; });
+    }
+
+    function pintarNotas(r) {
+        $('#cjNotaSinComparable').toggle(!r.HayComparable).text(_cj.t.notaSinComparable);
+        var parcial = r.MesesUltimoAnio > 0 && r.MesesUltimoAnio < 12 && r.Agrupar !== 'Mes';
+        $('#cjNotaAnioParcial').toggle(parcial).text(parcial ? fmt(_cj.t.notaAnioParcialFmt, r.AnioHasta, r.MesesUltimoAnio) : '');
+        var sinTrm = r.Moneda === 'USD' && r.HayFilasSinTrm;
+        $('#cjNotaSinTrm').toggle(sinTrm).text(sinTrm ? _cj.t.notaSinTrm : '');
+    }
+
+    // ---------- exportaciones ----------
+    function exportarExcel() {
+        if (!_cj.filtros) return;
+        var $c = $('#cjExpCampos').empty();
+        function add(n, v) { $c.append($('<input type="hidden">').attr('name', n).val(v)); }
+        var f = _cj.filtros;
+        add('IdEmpresa', f.IdEmpresa); add('IdEscenario', f.IdEscenario);
+        add('AnioDesde', f.AnioDesde); add('MesDesde', f.MesDesde); add('AnioHasta', f.AnioHasta); add('MesHasta', f.MesHasta);
+        add('Agrupar', f.Agrupar); add('Moneda', f.Moneda);
+        (f.Tipos || []).forEach(function (t) { add('Tipos', t); });
+        add('Secciones', seccionesParaServidor());
+        add('Tema', f.Tema || ''); add('TemaP', f.TemaP || ''); add('TemaS', f.TemaS || ''); add('TemaA', f.TemaA || '');
+        $('#frmExportarExcelCJ').trigger('submit');
+    }
+
+    function imagenChart(chart) { return chart.toBase64Image('image/jpeg', 0.92); }
+
+    // Construye el PDF (jsPDF) y lo devuelve; lo usan la descarga y el envío por correo. null si falla.
+    function construirPdf() {
+        var r = _cj.reporte;
+        if (!r || !window.jspdf) return null;
+        try {
+            var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            var W = 297, H = 210, M = 12, y;
+            var et = etiquetasPeriodos(r);
+
+            function hex(c) { return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }
+            function banda() {
+                doc.setFillColor.apply(doc, hex(InformeTema.actual.strong)); doc.rect(0, 0, W, 22, 'F');
+                doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15);
+                doc.text(_cj.t.pageTitle, M, 11);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+                doc.text(_cj.nombreEmpresa + '  ·  ' + textoRango(r) + '  ·  ' + _cj.t['agr_' + r.Agrupar] + '  ·  ' + r.Moneda + '  ·  ' + _cj.nombreEscenario, M, 17.5);
+                doc.setFontSize(8); doc.text(_cj.t.tag, W - M, 11, { align: 'right' });
+                // logo de la empresa (si tiene), a la izquierda de la etiqueta de la derecha
+                EmpresaLogo.pdf(doc, { xDerecha: W - M - doc.getTextWidth(_cj.t.tag) - 5, y: 4, alto: 14 });
+                doc.setTextColor(30, 30, 40);
+            }
+            function nuevaPagina() { doc.addPage(); banda(); }
+
+            banda(); y = 30;
+            var pagLibre = true;   // la primera página (con la banda) aún no tiene contenido
+            function abrirPagina() { if (pagLibre) { pagLibre = false; } else { nuevaPagina(); } y = 30; }
+            function titulo(txt) { doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(88, 58, 255); doc.text(txt, M, y); y += 3; }
+            function graficoAncho(chart, x, ancho) {
+                var h = ancho * (chart.height / chart.width);
+                doc.addImage(imagenChart(chart), 'JPEG', x, y, ancho, h);
+                return h;
+            }
+
+            if (seccionVisible('kpis')) {
+                pagLibre = false;
+                var kpis = datosKpis(r), gap = 5, cw = (W - 2 * M - (kpis.length - 1) * gap) / kpis.length;
+                kpis.forEach(function (k, i) {
+                    var x = M + i * (cw + gap);
+                    doc.setDrawColor(228, 225, 240); doc.setFillColor(255, 255, 255); doc.roundedRect(x, y, cw, 26, 2, 2, 'FD');
+                    doc.setFontSize(7); doc.setTextColor(91, 85, 112); doc.setFont('helvetica', 'bold'); doc.text(k.nombre.toUpperCase(), x + 3, y + 6.5, { maxWidth: cw - 5 });
+                    doc.setFontSize(kpis.length > 4 ? 13 : 16); doc.setTextColor(22, 18, 31); doc.text(String(k.valor), x + 3, y + 15.5, { maxWidth: cw - 5 });
+                    doc.setFontSize(7); doc.setFont('helvetica', 'normal'); doc.setTextColor(91, 85, 112);
+                    var sub = (k.delta !== null && k.delta !== undefined) ? (fmtPctVar(k.delta) + '  ' + (k.deltaRef || '')) : (k.ref || '');
+                    doc.text(sub, x + 3, y + 22, { maxWidth: cw - 5 });
+                });
+                y += 32;
+            }
+            if (seccionVisible('cajas')) {
+                pagLibre = false;
+                titulo(_cj.t.graficoCajasTitulo);
+                var c1 = _cj.charts.cajas, anchoMax = W - 2 * M, altoMax = H - y - 14;
+                var prop = c1.height / c1.width, w1 = anchoMax, h1 = w1 * prop;
+                if (h1 > altoMax) { h1 = altoMax; w1 = h1 / prop; }
+                doc.addImage(imagenChart(c1), 'JPEG', M, y, w1, h1);
+            }
+
+            // Dos gráficos lado a lado (mezcla + estacionalidad; precio + variación del precio)
+            function paginaDosGraficos(pares) {
+                abrirPagina();
+                var half = (W - 2 * M - 8) / 2;
+                pares.forEach(function (par, i) {
+                    var ch = _cj.charts[par[0]], x = M + i * (half + 8);
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(88, 58, 255); doc.text(par[1], x, y);
+                    var h = half * (ch.height / ch.width);
+                    doc.addImage(imagenChart(ch), 'JPEG', x, y + 3, half, h);
+                });
+            }
+            if (seccionVisible('mezcla')) paginaDosGraficos([['mezcla', _cj.t.mezclaTitulo], ['estacional', _cj.t.estacionalidadTitulo]]);
+            if (seccionVisible('precio')) paginaDosGraficos([['precio', _cj.t.graficoPrecioTitulo], ['varprecio', _cj.t.varPrecioChartTitulo]]);
+
+            // Tablas (se parten en bloques de columnas para que quepan). extras = columnas finales ya formateadas.
+            function tablaPdf(txtTitulo, filas, extrasTitulos, formateador, colorear) {
+                var porPagina = 10, totalCols = et.length;
+                for (var ini = 0; ini < totalCols; ini += porPagina) {
+                    var fin = Math.min(totalCols, ini + porPagina), ultimo = fin === totalCols;
+                    abrirPagina();
+                    titulo(txtTitulo); y += 2;
+                    var nCols = (fin - ini) + (ultimo ? extrasTitulos.length : 0);
+                    var wTipo = 52, wCol = Math.min(26, (W - 2 * M - wTipo) / Math.max(nCols, 1)), rh = 7;
+                    doc.setFillColor(99, 102, 241); doc.rect(M, y, wTipo + wCol * nCols, rh, 'F');
+                    doc.setTextColor(255, 255, 255); doc.setFontSize(8); doc.setFont('helvetica', 'bold');
+                    doc.text(_cj.t.colTipo, M + 2, y + 4.7);
+                    for (var c = ini; c < fin; c++) doc.text(et[c], M + wTipo + (c - ini) * wCol + wCol - 2, y + 4.7, { align: 'right' });
+                    if (ultimo) extrasTitulos.forEach(function (tt, k) { doc.text(tt, M + wTipo + (fin - ini + k) * wCol + wCol - 2, y + 4.7, { align: 'right', maxWidth: wCol - 2 }); });
+                    y += rh;
+                    filas.forEach(function (f, idx) {
+                        if (y + rh > H - 12) { nuevaPagina(); y = 30; }
+                        doc.setFillColor.apply(doc, f.total ? [244, 243, 251] : (idx % 2 ? [248, 250, 252] : [255, 255, 255]));
+                        doc.rect(M, y, wTipo + wCol * nCols, rh, 'F');
+                        doc.setFont('helvetica', f.total ? 'bold' : 'normal'); doc.setFontSize(8); doc.setTextColor(30, 30, 40);
+                        doc.text(String(f.nombre), M + 2, y + 4.7, { maxWidth: wTipo - 3 });
+                        for (var c2 = ini; c2 < fin; c2++) {
+                            var v = f.valores[c2];
+                            if (colorear && v !== null && v !== undefined) doc.setTextColor.apply(doc, v >= 0 ? [22, 163, 74] : [220, 38, 38]); else doc.setTextColor(30, 30, 40);
+                            doc.text(formateador(v), M + wTipo + (c2 - ini) * wCol + wCol - 2, y + 4.7, { align: 'right' });
+                        }
+                        doc.setTextColor(30, 30, 40);
+                        if (ultimo) (f.extras || []).forEach(function (tx, k) { doc.text(String(tx), M + wTipo + (fin - ini + k) * wCol + wCol - 2, y + 4.7, { align: 'right' }); });
+                        y += rh;
+                    });
+                }
+            }
+            function filasDe(valoresDe, extrasDe) {
+                return r.Series.map(function (s) { return { nombre: s.Tipo, valores: valoresDe(s), extras: extrasDe ? extrasDe(s) : [] }; })
+                    .concat([{ nombre: _cj.t.totalGeneral, valores: valoresDe(r.Total), extras: extrasDe ? extrasDe(r.Total) : [], total: true }]);
+            }
+            if (seccionVisible('tcajas')) tablaPdf(_cj.t.tablaCajasTitulo, filasDe(function (s) { return s.Cajas; },
+                function (s) { return [fmtCajas(s.TotalCajas), fmtPct(s.ParticipacionRango)]; }), [_cj.t.colTotalRango, _cj.t.colParticipacion], fmtCajas, false);
+            if (seccionVisible('tprecios')) tablaPdf(_cj.t.tablaPreciosTitulo + ' (' + r.Moneda + ')', filasDe(function (s) { return s.Precio; },
+                function (s) { return [fmtPrecio(s.PrecioPromedio)]; }), [_cj.t.colPromedio], fmtPrecio, false);
+            if (seccionVisible('tingresos')) tablaPdf(_cj.t.tablaIngresosTitulo + ' (' + r.Moneda + ')', filasDe(function (s) { return s.Ingreso; },
+                function (s) { return [fmtDinero(s.TotalIngreso)]; }), [_cj.t.colTotalRango], fmtDinero, false);
+            if (seccionVisible('variacion')) {
+                tablaPdf(_cj.t.varCajasTitulo, filasDe(function (s) { return s.VarCajas; }), [], fmtPctVar, true);
+                tablaPdf(_cj.t.varPrecioTitulo, filasDe(function (s) { return s.VarPrecio; }), [], fmtPctVar, true);
+                tablaPdf(_cj.t.varIngresoTitulo, filasDe(function (s) { return s.VarIngreso; }), [], fmtPctVar, true);
+            }
+
+            // Pie en todas las páginas
+            var n = doc.getNumberOfPages();
+            for (var p = 1; p <= n; p++) {
+                doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(139, 133, 160);
+                doc.text(_cj.nombreEmpresa + '  ·  ' + _cj.t.pdfConfidencial, M, H - 6);
+                doc.text(fmt(_cj.t.pdfPaginaFmt, p, n), W - M, H - 6, { align: 'right' });
+            }
+
+            return doc;
+        } catch (e) {
+            if (window.console) console.error(e);
+            return null;
+        }
+    }
+
+    function nombreArchivoCJ(ext) {
+        return ('Cajas_' + _cj.nombreEmpresa + '_' + new Date().toISOString().slice(0, 10) + '.' + ext).replace(/[\\/:*?"<>|]+/g, '_');
+    }
+
+    function exportarPdf() {
+        var doc = construirPdf();
+        if (!doc) throw new Error('pdf');
+        doc.save(nombreArchivoCJ('pdf'));
+        ExportMenu.aviso('success', _cj.t.expListo);
+    }
+
+    // Captura todo el informe (encabezado, indicadores, gráficos y tablas) tal como se ve.
+    function copiarImagen() {
+        return ExportMenu.copiarImagen(document.getElementById('cjResultado'), nombreArchivoCJ('png'),
+            { imagenCopiada: _cj.t.expImagenCopiada, imagenDescargada: _cj.t.expImagenDescargada });
+    }
+
+    // ---------- enviar por correo (modal compartido: ExportMenu.correo) ----------
+    var correoCJ = null;   // se crea en el init
+    function abrirCorreo() { if (_cj.reporte && correoCJ) correoCJ.abrir(); }
+
+    // ---------- init ----------
+    function limpiar() {
+        _cj.reporte = null; _cj.filtros = null; destruirCharts(); InformeTema.reset();
+        $('#cjResultado, #cjSinDatos').hide(); $('#cjEstadoInicial').show();
+        _cj.agrupar = 'Anio'; _cj.moneda = 'USD';
+        pintarVerPor(); pintarMoneda();
+        if (elEmpresa.find('option').length > 1) elEmpresa.val('').trigger('change.select2');
+        cargarOpciones();
+    }
+
+    function pintarVerPor() {
+        $('#cjVerPor button').removeClass('active').attr('aria-pressed', 'false');
+        $('#cjVerPor button[data-modo="' + _cj.agrupar + '"]').addClass('active').attr('aria-pressed', 'true');
+    }
+    function pintarMoneda() {
+        $('#cjMoneda button').removeClass('active').attr('aria-pressed', 'false');
+        $('#cjMoneda button[data-moneda="' + _cj.moneda + '"]').addClass('active').attr('aria-pressed', 'true');
+    }
+
+    $(function () {
+        _cjSecc = InformeSecciones.montar({
+            barra: '#cjSecBarra', clave: 'cajas', textos: SEC_CFG.barra,
+            secciones: [
+                { id: 'kpis', icono: 'fa-gauge-high', cab: '#cjSecKpis .pyg2-section-title', cuerpo: ['#cjKpiStrip'] },
+                { id: 'cajas', icono: 'fa-chart-line', cab: '#cjSecCajasCab .pyg2-section-title', cuerpo: ['#cjSecCajas'] },
+                { id: 'mezcla', icono: 'fa-chart-column', cab: '#cjSecMezclaCab .pyg2-section-title', cuerpo: ['#cjSecMezcla'] },
+                { id: 'precio', icono: 'fa-tags', cab: '#cjSecPrecioCab .pyg2-section-title', cuerpo: ['#cjSecPrecio'] },
+                { id: 'tcajas', icono: 'fa-table', cab: '#cjSecTCajasCab .pyg2-section-title', cuerpo: ['#cjSecTCajas'] },
+                { id: 'tprecios', icono: 'fa-table', cab: '#cjSecTPreciosCab .pyg2-section-title', cuerpo: ['#cjSecTPrecios'] },
+                { id: 'tingresos', icono: 'fa-money-bill-wave', cab: '#cjSecTIngresosCab .pyg2-section-title', cuerpo: ['#cjSecTIngresos'] },
+                { id: 'variacion', icono: 'fa-percent', cab: '#cjSecVariacionCab .pyg2-section-title', cuerpo: ['#cjSecVariacion', '#cjNotaSinComparable', '#cjNotaAnioParcial', '#cjNotaSinTrm'] }
+            ]
+        });
+        InformeTema.montar({ selector: '#cjTema', empresa: '#cjEmpresa' });
+        elEmpresa.select2({ width: '100%', language: s2lang, minimumResultsForSearch: 10 });
+        elEscenario.select2({ width: '100%', language: s2lang, minimumResultsForSearch: 10 });
+
+        elEmpresa.on('change', cargarOpciones);
+        elEscenario.on('change', cargarOpciones);
+
+        // Tipos de caja
+        $('#cjTiposBtn').on('click', abrirModalTipos);
+        $('#cjTiposModalClose, #cjTiposAplicar').on('click', cerrarModalTipos);
+        $('#cjTiposModal').on('click', function (e) { if (e.target === this) cerrarModalTipos(); });
+        $(document).on('keydown', function (e) { if (e.key === 'Escape' && $('#cjTiposModal').hasClass('open')) cerrarModalTipos(); });
+        $('#cjTiposBuscar').on('input', pintarListaTipos);
+        $('#cjTiposLista').on('click', '.lt-opt', function () { alternarTipo($(this).attr('data-tipo')); });
+        $('#cjTiposTodosBtn').on('click', function () { _cj.seleccion = _cj.tiposDisponibles.slice(); pintarListaTipos(); pintarTiposSeleccion(); });
+        $('#cjTiposLimpiar, #cjTiposClear').on('click', function () { _cj.seleccion = []; pintarListaTipos(); pintarTiposSeleccion(); });
+        $('#cjTiposChips').on('click', '.x', function () { alternarTipo($(this).attr('data-tipo')); });
+
+        // Rango, "Ver por" y moneda
+        $('#cjAtajos button[data-preset]').on('click', function () { aplicarPresetRango($(this).data('preset')); });
+        $('#cjVerPor button').on('click', function () { _cj.agrupar = $(this).data('modo'); pintarVerPor(); });
+        $('#cjMoneda button').on('click', function () { _cj.moneda = $(this).data('moneda'); pintarMoneda(); });
+        $('#cjKnobFrom').on('pointerdown', function (e) { e.stopPropagation(); iniciarArrastreSlider(e, 'from'); });
+        $('#cjKnobTo').on('pointerdown', function (e) { e.stopPropagation(); iniciarArrastreSlider(e, 'to'); });
+        $('#cjRangoTrack').on('pointerdown', function (e) { clicEnPista(e); });
+        $('#cjKnobFrom, #cjKnobTo').on('keydown', function (e) { moverKnobConTeclado(e, this.id === 'cjKnobFrom' ? 'from' : 'to'); });
+
+        // Etiquetas de valor: un botón independiente por gráfico
+        $('#cjResultado').on('click', '.cj-btn-etq', function () {
+            var k = $(this).data('chart');
+            _cj.etiquetas[k] = !_cj.etiquetas[k];
+            $(this).toggleClass('on', _cj.etiquetas[k]);
+            if (_cj.charts[k]) _cj.charts[k].update('none');
+        });
+
+        // Documentación (visor compartido: DocVisor)
+        DocVisor.init({ boton: '#cjDocBtn', url: _cj.urls.documentacion });
+
+        $('#btnConsultarCJ').on('click', consultar);
+        $('#btnLimpiarCJ').on('click', limpiar);
+        // Botón "Exportar" desplegable (componente estándar _ExportMenu / export-menu.js)
+        correoCJ = ExportMenu.correo({
+            url: _cj.urls.correo,
+            token: function () { return _cj.token; },
+            // Filtros del informe consultado: el servidor reconstruye el reporte (no confía en cifras del navegador).
+            datos: function () { return $.extend({}, _cj.filtros, { Secciones: seccionesParaServidor() }); },
+            pdf: function () { var doc = construirPdf(); return doc ? doc.output('datauristring') : ''; },
+            pills: function () {
+                var r = _cj.reporte;
+                return [_cj.nombreEmpresa, textoRango(r), _cj.t['agr_' + r.Agrupar], r.Moneda];
+            },
+            textos: { valDestino: _cj.t.correoValDestino, valMaximo: _cj.t.correoValMaximo, enviando: _cj.t.correoEnviando,
+                      error: _cj.t.correoError, exitoTitulo: _cj.t.correoExitoTitulo, aceptar: _cj.t.aceptar }
+        });
+        ExportMenu.init('cjExp', {
+            acciones: { excel: exportarExcel, pdf: exportarPdf, imagen: copiarImagen, correo: abrirCorreo },
+            textos: { generando: _cj.t.expGenerando, errorGenerar: _cj.t.expErrorGenerar }
+        });
+
+        // Una sola empresa disponible (usuario de Churido o de Ucrania): ya viene elegida.
+        if (elEmpresa.find('option').length === 1) { elEmpresa.val(elEmpresa.find('option').first().val()).trigger('change.select2'); }
+        pintarRango();
+        if (empresaSeleccionada()) cargarOpciones();
+    });
+</script>
+}

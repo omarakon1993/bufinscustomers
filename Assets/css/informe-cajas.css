@@ -1,0 +1,31 @@
+/* ===== Informe de cajas (Churido & Ucrania) =====
+   Informe personalizado construido sobre las mismas clases del PYG/Balance (.lt-*, .pyg2-*; la vista incluye
+   bufins-components.css + informe-linea-tiempo.css + informe-pyg.css antes de este archivo). Aquí solo lo propio:
+   alturas de gráficos, rejilla de dos gráficos, colores de variación y detalles de tabla. */
+
+.cj-chart-lg{position:relative;height:340px}
+.cj-chart-md{position:relative;height:260px}
+.cj-chart-lg canvas,.cj-chart-md canvas{width:100% !important;height:100% !important}
+.cj-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.cj-up{color:#16A34A}
+.cj-down{color:#DC2626}
+.cj-muted{color:#B7B2C9}
+.cj-muted-num{color:#8B85A0;font-variant-numeric:tabular-nums}
+.cj-strong{font-weight:800}
+.cj-fuerte{font-weight:800}
+.cj-fuerte .fa-circle-exclamation{font-size:9px}
+.cj-ref-strong{font-weight:700;color:#2d3748}
+.cj-tag-valor{font-variant-numeric:tabular-nums;color:#5B5570}
+.cj-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.cj-table td.col-cuenta{text-align:left;font-weight:700;color:#2d3748;position:sticky;left:0;z-index:1;background:#fff;min-width:170px}
+.cj-table tr.subtotal td{background:#F4F3FB;font-weight:800}
+.cj-table tr.subtotal td.col-cuenta{background:#F4F3FB}
+.cj-subtitulo{margin:14px 0 6px;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#5B5570}
+
+@media (max-width:992px){
+    .cj-two{grid-template-columns:1fr}
+    .cj-chart-lg{height:280px}
+}
+
+/* Cápsulas del rango: los grupos "Ver por" y "Moneda" llevan un rótulo pequeño antes de los botones */
+.rango-atajos-grupo .rango-atajos-cap{display:inline-flex;align-items:center;padding:0 8px 0 10px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#8B85A0;white-space:nowrap}
