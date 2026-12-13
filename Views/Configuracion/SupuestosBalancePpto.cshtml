@@ -130,7 +130,7 @@
                     <button type="button" class="sbp-toggle" id="sbpSigVacio" title="@Resources.Strings.SBP_SiguienteVacioTip">
                         <i class="fas fa-forward-step"></i><span>@Resources.Strings.SBP_SiguienteVacio</span>
                     </button>
-                    <div class="sbp-search"><i class="fas fa-search"></i><input type="text" id="sbpBuscar" class="form-control" placeholder="@Resources.Strings.SBP_BuscarPh" /></div>
+                    <div class="sbp-search"><i class="fas fa-search"></i><input type="text" id="sbpBuscar" class="form-control" placeholder="@Resources.Strings.SBP_BuscarPh" autocomplete="off" /><button type="button" class="sbp-search-x" id="sbpBuscarX" title="@Resources.Strings.SBP_LimpiarBusqueda" aria-label="@Resources.Strings.SBP_LimpiarBusqueda"><i class="fas fa-times"></i></button></div>
                     <span class="info-badge" id="sbpBadge">0</span>
                 </div>
             </div>
@@ -454,6 +454,7 @@
             if (!ok) $('#sbpBody tr[data-det="' + gi + '"]').hide();
             if (ok) n++;
         });
+        $('#sbpBuscarX').toggleClass('is-vis', !!q);
         $('#sbpBadge').text(fmt(T.TotalLineas, n));
         $('#sbpBody .sbp-empty').remove();
         if (n === 0) $('#sbpBody').append('<tr class="sbp-empty"><td colspan="14" class="text-center text-muted py-4">' + esc(T.SinResultados) + '</td></tr>');
@@ -679,7 +680,8 @@
         $r.removeClass('is-flash'); void $r[0].offsetWidth; $r.addClass('is-flash');
         $r.find('.sbp-in.is-null').first().focus();
     });
-    $('#sbpBuscar').on('input', filtrar);
+    $('#sbpBuscar').on('input', filtrar).on('keydown', function (e) { if (e.key === 'Escape') { $(this).val(''); filtrar(); } });
+    $('#sbpBuscarX').on('click', function () { $('#sbpBuscar').val('').focus(); filtrar(); });
     $('#sbpSoloPend').on('click', function () {
         var on = $(this).attr('aria-pressed') !== 'true';
         $(this).attr('aria-pressed', on ? 'true' : 'false').toggleClass('is-on', on); filtrar();

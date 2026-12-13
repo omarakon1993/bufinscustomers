@@ -31,7 +31,11 @@
 .sbp-tools { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
 .sbp-search { position:relative; }
 .sbp-search i { position:absolute; left:.7rem; top:50%; transform:translateY(-50%); color:#a9a3cc; font-size:.78rem; }
-.sbp-search input { padding-left:2rem; width:220px; height:34px; border-radius:999px; border:1.5px solid #cfc9ee; font-size:.83rem; background:#fff; }
+.sbp-search .sbp-search-x { position:absolute; right:.35rem; top:50%; transform:translateY(-50%); width:22px; height:22px; border:0; border-radius:50%; background:transparent; color:#8a83b8; font-size:.7rem; display:none; cursor:pointer; padding:0; }
+.sbp-search .sbp-search-x i { position:static; transform:none; color:inherit; font-size:inherit; }
+.sbp-search .sbp-search-x.is-vis { display:inline-flex; align-items:center; justify-content:center; }
+.sbp-search .sbp-search-x:hover { background:#ece9fb; color:#4c3fb5; }
+.sbp-search input { padding-left:2rem; padding-right:1.9rem; width:240px; height:34px; border-radius:999px; border:1.5px solid #cfc9ee; font-size:.83rem; background:#fff; }
 .sbp-toggle { display:inline-flex; align-items:center; gap:.5rem; height:34px; padding:0 .95rem 0 .75rem; border-radius:999px; cursor:pointer; font-size:.82rem; font-weight:700; white-space:nowrap;
               color:var(--sbp-brand); background:#fff; border:1.5px solid #cfc9ee; transition:all .18s ease; }
 .sbp-toggle i { font-size:.75rem; transition:transform .18s ease; }
