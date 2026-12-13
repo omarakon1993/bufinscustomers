@@ -12,7 +12,7 @@
         "AplicarTitulo","AplicarTexto","AplicarSoloVacios","AplicarTodosOpt","AplicarSinValor","Aplicado","BtnCopiar","BtnCopiarTip",
         "CambiosN","Guardado","Guardando","Deshacer","Deshecho","RellenarTip","SinVacios","UltCambio","UltCambioFecha","Rellenado","GuardadoAuto","ErrorGuardar","ConfCambioEmpresa","SalirSinGuardar","ValorInvalido","SinFilasTitulo","SinFilasTexto","SinEmpresa","ConsultaPrimero","ConsultaPrimeroDesc","SinResultados",
         "ConfInicializarTitulo","ConfInicializarTexto","Inicializado","ErrorRed","Subiendo","BtnSubir",
-        "ThFila","ThColumna","ThSeveridad","ThMensaje","SevError","SevAdv","HallTitulo","TotalLineas",
+        "ThFila","ThColumna","ThSeveridad","ThMensaje","SevError","SevAdv","HallTitulo","TotalLineas","ConteoLineas",
         "ResDeTotal","ResPendientes","ResTodo","ResMas","ResMenos","ResUltMod",
         "Copia_EsperaGuardar","Copia_Calculando","Copia_OrigenStat","Copia_CreaEstructura","Copia_Reemplazan","Copia_Aplicar","Copia_Copiando","Copia_Ok","Copia_NadaQueCopiar","Copia_SelEmpresa","Copia_MismaEmpresa",
         "M1","M2","M3","M4","M5","M6","M7","M8","M9","M10","M11","M12"
@@ -53,24 +53,32 @@
     <div class="filter-card sbp-filtro">
         <div class="sbp-filtro-row">
             <div class="sbp-filtro-emp">
-                <label for="sbpEmpresa"><i class="fas fa-building mr-1"></i>@Resources.Strings.SBP_LblEmpresa <span class="required">*</span></label>
-                <select id="sbpEmpresa" class="form-control select2">
-                    <option value="">@Resources.Strings.SBP_SelEmpresa</option>
-                    @foreach (var e in empresas)
-                    {
-                        <option value="@e.Id">@e.Nombre</option>
-                    }
-                </select>
+                <label for="sbpEmpresa">@Resources.Strings.SBP_LblEmpresa <span class="required">*</span></label>
+                <div class="sbp-emp-sel">
+                    <span class="sbp-emp-ic"><i class="fas fa-building"></i></span>
+                    <select id="sbpEmpresa" class="form-control select2">
+                        <option value="">@Resources.Strings.SBP_SelEmpresa</option>
+                        @foreach (var e in empresas)
+                        {
+                            <option value="@e.Id">@e.Nombre</option>
+                        }
+                    </select>
+                </div>
             </div>
             <button type="button" class="btn btn-modern-gradient" id="sbpBtnConsultar" disabled><i class="fas fa-search mr-1"></i>@Resources.Strings.SBP_BtnConsultar</button>
             <span class="sbp-sep"></span>
             <div class="sbp-acciones" id="sbpAcciones" style="display:none">
-                <button type="button" class="btn btn-sm btn-modern-excel" id="sbpBtnExcel"><i class="fas fa-file-excel mr-1"></i>@Resources.Strings.SBP_BtnExcel</button>
-                <button type="button" class="btn btn-sm btn-modern-secondary" id="sbpBtnPlantilla"><i class="fas fa-download mr-1"></i>@Resources.Strings.SBP_BtnPlantilla</button>
-                <button type="button" class="btn btn-sm btn-modern-gradient" id="sbpBtnCargar"><i class="fas fa-upload mr-1"></i>@Resources.Strings.SBP_BtnCargar</button>
+                <div class="sbp-xl" id="sbpXlGrupo">
+                    <span class="sbp-lbl">@Resources.Strings.SBP_LblExcel</span>
+                    <div class="sbp-xl-grp">
+                        <button type="button" class="sbp-xl-btn" id="sbpBtnExcel"><i class="fas fa-file-excel sbp-xl-ex"></i>@Resources.Strings.SBP_BtnExcelCorto</button>
+                        <button type="button" class="sbp-xl-btn" id="sbpBtnPlantilla"><i class="fas fa-file-arrow-down sbp-xl-pl"></i>@Resources.Strings.SBP_BtnPlantilla</button>
+                        <button type="button" class="sbp-xl-btn sbp-xl-cg" id="sbpBtnCargar"><i class="fas fa-upload"></i>@Resources.Strings.SBP_BtnCargarCorto</button>
+                    </div>
+                </div>
                 @if (esSuperAdmin)
                 {
-                    <button type="button" class="btn btn-sm btn-modern-secondary" id="sbpBtnCopiarEmp" title="@Resources.Strings.SBP_Copia_BtnTip"><i class="fas fa-clone mr-1"></i>@Resources.Strings.SBP_Copia_Btn</button>
+                    <button type="button" class="btn btn-sm sbp-btn-oscuro" id="sbpBtnCopiarEmp" title="@Resources.Strings.SBP_Copia_BtnTip"><i class="fas fa-clone mr-1"></i>@Resources.Strings.SBP_Copia_Btn</button>
                 }
                 <button type="button" class="btn btn-sm btn-modern-success" id="sbpBtnInicializar" style="display:none"><i class="fas fa-plus mr-1"></i>@Resources.Strings.SBP_BtnInicializar</button>
             </div>
@@ -118,20 +126,20 @@
         <div class="table-container sbp-tc">
             <div class="table-header">
                 <div class="sbp-tools">
+                    <div class="sbp-search"><i class="fas fa-search"></i><input type="text" id="sbpBuscar" class="form-control" placeholder="@Resources.Strings.SBP_BuscarPh" autocomplete="off" /><button type="button" class="sbp-search-x" id="sbpBuscarX" title="@Resources.Strings.SBP_LimpiarBusqueda" aria-label="@Resources.Strings.SBP_LimpiarBusqueda"><i class="fas fa-times"></i></button><span class="sbp-conteo" id="sbpConteo"></span></div>
                     <div class="sbp-savebar" id="sbpSave" role="status">
                         <span class="sbp-dot"><i class="fas fa-pen" id="sbpSaveIc"></i></span>
                         <span id="sbpSaveTxt"></span>
                         <button type="button" class="sbp-sv-btn is-ghost" id="sbpBtnDeshacer"><i class="fas fa-rotate-left"></i>@Resources.Strings.SBP_Deshacer</button>
                         <button type="button" class="sbp-sv-btn is-main" id="sbpBtnGuardar"><i class="fas fa-rotate-right"></i>@Resources.Strings.SBP_Reintentar</button>
                     </div>
+                    <span class="sbp-sep"></span>
                     <button type="button" class="sbp-toggle" id="sbpSoloPend" aria-pressed="false" title="@Resources.Strings.SBP_SoloPendTip">
                         <i class="fas fa-filter"></i><span>@Resources.Strings.SBP_SoloPendBtn</span><i class="fas fa-times sbp-toggle-x"></i>
                     </button>
                     <button type="button" class="sbp-toggle" id="sbpSigVacio" title="@Resources.Strings.SBP_SiguienteVacioTip">
                         <i class="fas fa-forward-step"></i><span>@Resources.Strings.SBP_SiguienteVacio</span>
                     </button>
-                    <div class="sbp-search"><i class="fas fa-search"></i><input type="text" id="sbpBuscar" class="form-control" placeholder="@Resources.Strings.SBP_BuscarPh" autocomplete="off" /><button type="button" class="sbp-search-x" id="sbpBuscarX" title="@Resources.Strings.SBP_LimpiarBusqueda" aria-label="@Resources.Strings.SBP_LimpiarBusqueda"><i class="fas fa-times"></i></button></div>
-                    <span class="info-badge" id="sbpBadge">0</span>
                 </div>
             </div>
             <div class="table-wrapper sbp-wrap">
@@ -351,7 +359,7 @@
             st.resumen = r.resumen;
             agrupar(r.filas || []);
             $('#sbpBtnInicializar').toggle(!r.resumen.tieneFilas);
-            $('#sbpBtnExcel,#sbpBtnPlantilla,#sbpBtnCargar').toggle(r.resumen.tieneFilas);
+            $('#sbpXlGrupo').toggle(r.resumen.tieneFilas);
             if (!r.resumen.tieneFilas) {
                 $('#sbpContenido').hide();
                 estadoVacio('fa-inbox', T.SinFilasTitulo, T.SinFilasTexto);
@@ -410,7 +418,6 @@
     function pintarGrilla() {
         var head = '<th class="sbp-c-line">' + esc(T.ThLinea) + '</th>';
         for (var m = 1; m <= 12; m++) head += '<th class="sbp-c-mes">' + esc(T['M' + m]) + '</th>';
-        head += '<th class="sbp-c-act">' + esc(T.BtnCopiar) + '</th>';
         $('#sbpHead').html(head);
 
         var h = '';
@@ -420,15 +427,16 @@
                  (l.calculo ? '<i class="fas fa-lock sbp-lock" title="' + esc(T.SoloLectura) + '"></i>' : '') +
                  '<span class="sbp-ln" title="' + esc(l.desc) + '">' + esc(l.desc) + '</span>' +
                  '<span class="sbp-unit' + (l.calculo ? ' is-calc' : '') + '">' + esc(l.unidad || '—') + '</span>' +
-                 '<button type="button" tabindex="-1" class="sbp-btn-ic sbp-info" title="' + esc(T.VerDetalle) + '"><i class="fas fa-info"></i></button></div></td>';
+                 '<button type="button" tabindex="-1" class="sbp-btn-ic sbp-info" title="' + esc(T.VerDetalle) + '"><i class="fas fa-info"></i></button>' +
+                 (l.calculo ? '' : '<button type="button" tabindex="-1" class="sbp-copy" title="' + esc(T.BtnCopiar) + '" aria-label="' + esc(T.BtnCopiar) + '"><i class="fas fa-clone"></i></button>') + '</div></td>';
             for (var m = 1; m <= 12; m++) {
                 var c = l.meses[m];
                 if (!c) { h += '<td class="sbp-c-mes"></td>'; continue; }
                 if (l.calculo) h += '<td class="sbp-c-mes"><span class="sbp-ro">' + (c.valor == null ? '—' : esc(fmtNum(c.valor))) + '</span></td>';
                 else h += '<td class="sbp-c-mes"><input type="text" inputmode="decimal" class="sbp-in' + (c.valor == null ? ' is-null' : '') + '" data-id="' + c.id + '" data-mes="' + m + '" value="' + esc(fmtNum(c.valor)) + '" /></td>';
             }
-            h += '<td class="sbp-c-act">' + (l.calculo ? '' : '<button type="button" tabindex="-1" class="sbp-copy" title="' + esc(T.BtnCopiarTip) + '"><i class="fas fa-copy"></i><span>' + esc(T.BtnCopiar) + '</span></button>') + '</td></tr>';
-            h += '<tr class="sbp-detail" data-det="' + gi + '" style="display:none"><td colspan="14"><dl>' +
+            h += '</tr>';
+            h += '<tr class="sbp-detail" data-det="' + gi + '" style="display:none"><td colspan="13"><dl>' +
                  '<div><dt>' + esc(T.DetUnidad) + '</dt><dd>' + esc(l.unidad || '—') + '</dd></div>' +
                  '<div><dt>' + esc(T.DetBase) + '</dt><dd>' + esc(l.base || '—') + '</dd></div>' +
                  '<div><dt>' + esc(T.DetMesBase) + '</dt><dd>' + (l.mesBase === -1 ? esc(T.MesBaseAnterior) : esc(T.MesBaseMismo)) + '</dd></div>' +
@@ -455,9 +463,9 @@
             if (ok) n++;
         });
         $('#sbpBuscarX').toggleClass('is-vis', !!q);
-        $('#sbpBadge').text(fmt(T.TotalLineas, n));
+        $('#sbpConteo').text(fmt(T.ConteoLineas, n, st.lineas.length));
         $('#sbpBody .sbp-empty').remove();
-        if (n === 0) $('#sbpBody').append('<tr class="sbp-empty"><td colspan="14" class="text-center text-muted py-4">' + esc(T.SinResultados) + '</td></tr>');
+        if (n === 0) $('#sbpBody').append('<tr class="sbp-empty"><td colspan="13" class="text-center text-muted py-4">' + esc(T.SinResultados) + '</td></tr>');
     }
 
     function registrarEdicion($in) {
@@ -540,15 +548,15 @@
     function vig(id, mes) { var v = vigente({ id: id, mes: mes }); return v == null ? null : Number(v); }
     function valActual($in) { var p = parseNum($in.val()); return p.invalido ? undefined : (p.vacio ? null : p.valor); }
     function setCelda($in, v) { $in.val(v == null ? '' : fmtNum(v)); registrarEdicion($in); }
-    // Las columnas fijas (línea a la izquierda, acciones a la derecha) y el encabezado tapan celdas: el navegador no las descuenta
+    // La columna fija (descripción, a la izquierda) y el encabezado tapan celdas: el navegador no las descuenta
     // al desplazar, así que se calcula el desplazamiento para dejar la celda enfocada en la zona realmente visible.
     var _sinMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function asegurarVisible(el) {
         var w = document.querySelector('.sbp-wrap');
         if (!w || !el) return;
         var r = el.getBoundingClientRect(), wr = w.getBoundingClientRect();
-        var izq = w.querySelector('thead th.sbp-c-line'), der = w.querySelector('thead th.sbp-c-act'), cab = w.querySelector('thead th');
-        var li = wr.left + (izq ? izq.offsetWidth : 0) + 10, ld = wr.right - (der ? der.offsetWidth : 0) - 10;
+        var izq = w.querySelector('thead th.sbp-c-line'), cab = w.querySelector('thead th');
+        var li = wr.left + (izq ? izq.offsetWidth : 0) + 10, ld = wr.right - 10;
         var ls = wr.top + (cab ? cab.offsetHeight : 0) + 6, lb = wr.bottom - 8, dx = 0, dy = 0;
         if (r.left < li) dx = r.left - li; else if (r.right > ld) dx = r.right - ld;
         if (r.top < ls) dy = r.top - ls; else if (r.bottom > lb) dy = r.bottom - lb;
