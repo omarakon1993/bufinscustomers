@@ -97,10 +97,14 @@ namespace bufinscustomers.Services
             });
         }
 
-        /// <summary>Elimina el usuario si existe (antes sp_EliminarUsuario). Devuelve true si se borró una fila.</summary>
+        /// <summary>Elimina el usuario si existe (antes sp_EliminarUsuario) y su foto de perfil (la tabla no tiene FK, quedaba huérfana). Devuelve true si se borró el usuario.</summary>
         public bool Eliminar(int id)
         {
-            return Bd.Ejecutar(CadenaConexion, ComandosBase.UsuarioEliminar, new { Id = id }) > 0;
+            return Bd.EnTransaccion(CadenaConexion, tx =>
+            {
+                tx.Ejecutar(ComandosBase.UsuarioEliminarImagen, new { Id = id });
+                return tx.Ejecutar(ComandosBase.UsuarioEliminar, new { Id = id }) > 0;
+            });
         }
 
         /// <summary>Guarda la clave ya hasheada (antes sp_CambiarClaveUsuario).</summary>

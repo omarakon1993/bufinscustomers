@@ -24,6 +24,8 @@ namespace bufinscustomers.Helpers
 
         public const string UsuarioEliminar = "DELETE FROM dbo.Usuarios WHERE Id = @Id";
 
+        public const string UsuarioEliminarImagen = "DELETE FROM dbo.UsuarioImagenes WHERE UsuarioId = @Id";
+
         public const string UsuarioCambiarClave = "UPDATE Usuarios SET Clave = @NuevaClave WHERE Id = @IdUsuario";
 
         public const string UsuarioGuardarImagen =
