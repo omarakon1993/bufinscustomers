@@ -426,7 +426,7 @@ namespace bufinscustomers.Controllers
                 .Select(m => (m ?? "").TrimEnd('.')).ToArray();
         }
 
-        private static string NombreMes(int mes) { return NombresMesCortos()[Math.Min(12, Math.Max(1, mes)) - 1]; }
+        private new static string NombreMes(int mes) { return NombresMesCortos()[Math.Min(12, Math.Max(1, mes)) - 1]; }
 
         private static string EtiquetaMes(int anio, int mes) { return NombreMes(mes) + " " + anio; }
 
