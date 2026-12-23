@@ -75,7 +75,6 @@ namespace bufinscustomers.Helpers
                 ("Z_CteYnoCte",                 "Ini_CteYnoCte"),
                 ("Z_PYGDetallado",              "Ini_PYG"),
                 ("Z_PYGDetalladoConAjuste",     "Ini_PYGDetalladoConAjuste"),
-                ("Z_PresupuestoBalance",        "Ini_PresupuestoBalance"),
                 ("Z_PptoPYGDetallado",          "Ini_PptoPYG"),
                 ("Z_PptoPYGDetalladoConAjuste", "Ini_PptoPYGConAjuste"),
                 ("Z_PCH",                       "Ini_PCH"),
